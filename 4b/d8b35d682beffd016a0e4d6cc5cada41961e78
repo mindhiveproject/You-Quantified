@@ -1,0 +1,48 @@
+frontend/src/components/visuals/dashboard/code/code_editor.js
+  h_19bb0876386cb1 23-25,32,98,112-117,129-130,151,155,208-216
+"frontend/src/components/visuals/dashboard/data sources/link_modal.js"
+  h_19bb0876386cb1 1,7,12,14,27-28
+"frontend/src/components/visuals/dashboard/data sources/main.js"
+  h_19bb0876386cb1 73
+"frontend/src/components/visuals/dashboard/data sources/source_card.js"
+  h_19bb0876386cb1 2,8,10,12,18,21,43-44,48,111,140-143,150-219,268,270-271
+frontend/src/components/visuals/dashboard/edit.js
+  h_19bb0876386cb1 10,26,32-35,37-42,45
+frontend/src/components/visuals/dashboard/main.js
+  h_19bb0876386cb1 20,37-42
+frontend/src/components/visuals/dashboard/main_view.js
+  h_19bb0876386cb1 7,30,37,68-111,117-125,135-145,151-152,158-159,163-164,177,180,188,191,194,196,249-251
+frontend/src/components/visuals/dashboard/p5window/p5window.js
+  h_19bb0876386cb1 3,7,10,23-24,26-27,29-33,35-37,41-43,45-47
+frontend/src/components/visuals/dashboard/visual_screen.js
+  h_19bb0876386cb1 16-18,48-49,89
+frontend/src/components/visuals/sketch/SketchFrame.js
+  h_19bb0876386cb1 1-100
+frontend/src/components/visuals/sketch/buildSketchDocument.js
+  h_19bb0876386cb1 1-235
+frontend/src/components/visuals/sketch/declaration.js
+  h_19bb0876386cb1 1-75
+frontend/src/components/visuals/sketch/parametersFile.js
+  h_19bb0876386cb1 1-392
+frontend/src/devices/outputs.js
+  h_19bb0876386cb1 1-30,33-34,41-42,44-84
+frontend/src/devices/receivers.js
+  h_19bb0876386cb1 1,7,13-15,22-27,47-55,57-60,63-64,66
+frontend/src/devices/runtime.js
+  h_19bb0876386cb1 11-15,44-51,138,144,148-151,176,180,187-248,270-273,279-283,286,289-291,359-360,537-541
+frontend/src/queries/dataSources.js
+  h_19bb0876386cb1 3-5,38,63-73
+frontend/src/queries/visuals.js
+  h_19bb0876386cb1 13-22,140-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4bd8b35d682beffd016a0e4d6cc5cada41961e78",
+  "prompts": {},
+  "humans": {
+    "h_19bb0876386cb1": {
+      "author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
