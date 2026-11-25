@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useMutation } from "@apollo/client/react";
 import clsx from "clsx";
 import {
   deviceRuntime,
   useCameraStream,
   useInputStatus,
+  useSourceOutputs,
 } from "../../../../devices/runtime";
+import { UPDATE_INPUT_BINDINGS } from "../../../../queries/dataSources";
 import { needsCamera } from "../../../../devices/receivers";
-import { channelKey } from "../../../../devices/outputs";
+import { blockInputs, channelKey } from "../../../../devices/outputs";
 import { connectionText } from "./connection_text";
 
 // One linked data source: whether it's streaming, a row per device input to
 // connect, and the outputs it streams. Connections live in the device runtime,
 // so the card can unmount without dropping them. Unlinking is in the link modal.
-export function SourceCard({ source }) {
+export function SourceCard({ source, isEditable }) {
   const { block } = source;
   const isStreaming = useSyncExternalStore(deviceRuntime.subscribe, () =>
-    block.inputs.every(
+    blockInputs(block).every(
       ({ id }) => deviceRuntime.inputStatus[`${source.id}/${id}`]?.state === "connected",
     ),
   );
@@ -37,12 +40,12 @@ export function SourceCard({ source }) {
         </span>
       </div>
       <Section title="Inputs">
-        {block.inputs.map((input) => (
-          <InputRow key={input.id} source={source} input={input} />
+        {blockInputs(block).map((input) => (
+          <InputRow key={input.id} source={source} input={input} isEditable={isEditable} />
         ))}
       </Section>
       <Section title="Outputs">
-        <OutputChips block={block} />
+        <OutputChips source={source} />
       </Section>
     </div>
   );
@@ -105,7 +108,7 @@ const BUTTON_TEXT = {
   lost: "Disconnect",
 };
 
-function InputRow({ source, input }) {
+function InputRow({ source, input, isEditable }) {
   const status = useInputStatus(source.id, input.id);
   const state = status?.state ?? "disconnected";
   // A lost device is still held until it's disconnected; some come back.
@@ -134,10 +137,83 @@ function InputRow({ source, input }) {
         </button>
       }
     >
-      {held && needsCamera(input.receiver) && (
+      {!held && LINK_DEVICES.has(input.device) && (
+        <LinkSetting source={source} input={input} isEditable={isEditable} />
+      )}
+      {held && needsCamera(input.device) && (
         <CameraPreview sourceId={source.id} inputId={input.id} />
       )}
     </DeviceRow>
+  );
+}
+
+// Inputs reached over a link this visual has to name. What is chosen is saved
+// as the visual's `inputBindings[input.id].options`, laid over the block's own
+// input options when the input connects.
+const LINK_DEVICES = new Set(["lsl", "remote", "arduino"]);
+
+function LinkSetting({ source, input, isEditable }) {
+  const [save] = useMutation(UPDATE_INPUT_BINDINGS);
+  const bindings = source.inputBindings || {};
+  const [options, setOptions] = useState(() => ({
+    ...(input.options || {}),
+    ...(deviceRuntime.bindingFor(source, input.id).options || {}),
+  }));
+  const patch = (next) => {
+    setOptions({ ...options, ...next });
+    // Someone else's visual keeps the choice only while it is open.
+    if (!isEditable) {
+      deviceRuntime.setUnsavedOptions(source.id, input.id, next);
+      return;
+    }
+    const current = bindings[input.id] || {};
+    save({
+      variables: {
+        id: source.id,
+        inputBindings: {
+          ...bindings,
+          [input.id]: { ...current, options: { ...(current.options || {}), ...next } },
+        },
+      },
+    });
+  };
+
+  if (input.device === "arduino") {
+    return (
+      <select
+        className="form-select form-select-sm"
+        aria-label={`How ${input.label} is connected`}
+        value={options.link ?? "serial"}
+        onChange={(event) => patch({ link: event.target.value })}
+      >
+        <option value="serial">USB cable (serial)</option>
+        <option value="bluetooth">Bluetooth</option>
+      </select>
+    );
+  }
+  const key = input.device === "lsl" ? "address" : "url";
+  return (
+    <AddressField
+      label={input.device === "lsl" ? "LSL relay address" : "Stream address"}
+      placeholder={input.device === "lsl" ? "ws://localhost:8080" : "ws://"}
+      value={options[key] ?? ""}
+      onSave={(value) => patch({ [key]: value || undefined })}
+    />
+  );
+}
+
+// A text field that saves when it loses focus, not on every keystroke.
+function AddressField({ label, placeholder, value, onSave }) {
+  const [draft, setDraft] = useState(value);
+  return (
+    <input
+      className="form-control form-control-sm"
+      aria-label={label}
+      placeholder={placeholder}
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => draft.trim() !== value && onSave(draft.trim())}
+    />
   );
 }
 
@@ -189,9 +265,10 @@ function CameraPreview({ sourceId, inputId }) {
 const OUTPUTS_SHOWN = 20;
 
 // Every channel a block streams, which is what parameters can be mapped to.
-export function OutputChips({ block }) {
+export function OutputChips({ source }) {
   const [showAll, setShowAll] = useState(false);
-  const channels = block.outputs.flatMap((output) =>
+  const outputs = useSourceOutputs(source);
+  const channels = outputs.flatMap((output) =>
     output.channels.map((channel) => ({
       key: channelKey(output, channel.index),
       label: channel.label,

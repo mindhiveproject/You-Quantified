@@ -70,7 +70,7 @@ export default function DataSourcesWindow({ visMetadata, linkedSources, isEditab
           </p>
         )}
         {sources.map((source) => (
-          <SourceCard key={source.id} source={source} />
+          <SourceCard key={source.id} source={source} isEditable={isEditable} />
         ))}
         <RecordingList />
       </div>

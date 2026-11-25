@@ -13,7 +13,9 @@ import SplitPane, {
 
 export function VisualScreen({
   visMetadata,
-  code,
+  files,
+  entryFile,
+  entryText,
   popupVisuals,
   currentScreen,
   isStopped,
@@ -43,8 +45,8 @@ export function VisualScreen({
         {currentScreen.left === "code" && (
           <CodePane
             visName={visName}
-            setCode={setters.setCode}
-            code={code}
+            entryFile={entryFile}
+            entryText={entryText}
             isEditable={isEditable}
             extensions={visMetadata?.extensions}
             setExtensions={setters.setExtensions}
@@ -84,9 +86,8 @@ export function VisualScreen({
       <Divider />
       <SplitPaneRight>
         <VisualsWindow
-          code={code}
+          files={files}
           setErrors={setErrors}
-          visMetadata={visMetadata}
           popupVisuals={popupVisuals}
           setPopupVisuals={setters.setPopupVisuals}
           extensions={visMetadata?.extensions}

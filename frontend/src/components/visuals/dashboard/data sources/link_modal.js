@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useQuery } from "@apollo/client/react";
 import { AnimatePresence, motion } from "motion/react";
 import { DATA_SOURCE_BLOCKS } from "../../../../queries/dataSources";
 import { ModalHeader } from "../../../modal";
 import { DeviceRow, OutputChips, Section } from "./source_card";
+import { deviceRuntime } from "../../../../devices/runtime";
 
 const ACRONYMS = { eeg: "EEG", ppg: "PPG" };
 
 // What a block streams, from its first output, which the catalog groups and
-// filters by.
+// filters by. Sources that only announce on connect (LSL, Arduino) have none.
 function modalityOf(block) {
-  return block.outputs[0]?.modality ?? "other";
+  return deviceRuntime.blockOutputs(block)[0]?.modality ?? "other";
 }
 
 function modalityLabel(modality) {
@@ -23,6 +24,8 @@ export function LinkSourceModal({ sources, onLink, onUnlink, onClose }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(null);
   const { data, error } = useQuery(DATA_SOURCE_BLOCKS);
+  // Re-renders as yq-data describes each catalog block.
+  useSyncExternalStore(deviceRuntime.subscribe, () => deviceRuntime.describedVersion);
 
   const catalog = data?.dataSourceBlocks ?? [];
   const modalities = [...new Set(catalog.map(modalityOf))];

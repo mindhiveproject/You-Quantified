@@ -10,6 +10,16 @@ export const MY_VISUALS = gql`
       code {
         url
       }
+      # The visual's code. The rows say which files exist; while the visual is
+      # open their content comes from its collaboration room.
+      codeFiles {
+        id
+        name
+        language
+        role
+        order
+        content
+      }
       cover {
         url
       }
@@ -122,6 +132,16 @@ export const CHANGE_VISUAL = gql`
 export const NEW_VISUAL = gql`
   mutation NewVisual($data: VisualCreateInput!) {
     createVisual(data: $data) {
+      id
+    }
+  }
+`;
+
+// A private copy owned by the caller, with the visual's code files, saved data
+// sources, parameters and docs (MindHive's keystone/mutations/copyVisual.ts).
+export const COPY_VISUAL = gql`
+  mutation CopyVisual($id: ID!) {
+    copyVisual(id: $id) {
       id
     }
   }

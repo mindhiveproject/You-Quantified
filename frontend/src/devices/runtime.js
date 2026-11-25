@@ -8,7 +8,11 @@ import {
   overlayLayers,
 } from "./receivers";
 import { StoreBridge } from "./bridge";
-import { findOutput } from "./outputs";
+import { blockGraph, blockInputs, findOutput, outputsFrom } from "./outputs";
+
+// What `outputsOf` returns for a block not described yet; one array, so
+// useSyncExternalStore sees the same snapshot until it is.
+const NO_OUTPUTS = [];
 import { prepareRecording } from "./recordings";
 
 // Owns every live device for the lifetime of a project.
@@ -37,6 +41,14 @@ class DeviceRuntime {
     this.cameraUsers = 0;
     this.recorder = null;
     this.listeners = new Set();
+    // `${sourceId}/${inputId}` -> input options chosen in this session and not
+    // saved (a visual the viewer cannot edit), laid over the saved binding.
+    this.unsavedOptions = new Map();
+    // Block cache key -> what its graph describes with nothing connected, or
+    // null while yq-data is still loading to work it out.
+    this.described = new Map();
+    // Bumped each time a block is described, for lists that read several.
+    this.describedVersion = 0;
   }
 
   subscribe = (listener) => {
@@ -123,18 +135,20 @@ class DeviceRuntime {
   // Connects one input of a linked source (`{ id, label, block }`). Failures
   // end up in the input's status rather than being thrown.
   async connect(source, inputId) {
-    const input = source.block.inputs.find(({ id }) => id === inputId);
+    const input = blockInputs(source.block).find(({ id }) => id === inputId);
     this.setStatus(source.id, inputId, { state: "awaiting" });
 
     let usesCamera = false;
     let receiver;
     try {
-      const videoElement = needsCamera(input.receiver)
+      const videoElement = needsCamera(input.device)
         ? await this.acquireCamera()
         : undefined;
       usesCamera = videoElement !== undefined;
-      receiver = await createReceiver(input.receiver, { videoElement });
-      await connectReceiver(input.receiver, receiver);
+      receiver = await createReceiver(input, this.bindingFor(source, inputId), {
+        videoElement,
+      });
+      await connectReceiver(input.device, receiver);
     } catch (error) {
       console.error(`Could not connect ${input.label}`, error);
       try {
@@ -159,17 +173,79 @@ class DeviceRuntime {
     const device = receiver.deviceID
       ? `${receiver.deviceName} ${receiver.deviceID}`
       : receiver.deviceName;
-    const entry = { type: input.receiver, receiver, usesCamera };
+    const entry = { input, receiver, usesCamera };
     instance.inputs.set(input.id, entry);
     // Reports straight away, then follows the device: a headset can drop on
     // its own, and some come back by themselves.
-    entry.subscription = receiver.isConnected$.subscribe((connected) => {
+    const connection = receiver.isConnected$.subscribe((connected) => {
       this.setStatus(source.id, inputId, {
         state: connected ? "connected" : "lost",
         device,
       });
       this.syncConnected(source.id);
     });
+    // A relay or a board announces its streams after connecting, and may
+    // announce more later: each announcement can add outputs to the source.
+    const announcements = receiver.streams$.subscribe(() => this.refreshOutputs(instance));
+    entry.subscription = {
+      unsubscribe() {
+        connection.unsubscribe();
+        announcements.unsubscribe();
+      },
+    };
+  }
+
+  // What the graph describes, re-read when a source that only says what it
+  // carries once connected (LSL, Arduino, a remote peer) announces.
+  refreshOutputs(instance) {
+    const next = outputsFrom(instance.graph, instance.pipeline.describe());
+    if (JSON.stringify(next) === JSON.stringify(instance.outputs)) return;
+    instance.outputs = next;
+    this.notify();
+  }
+
+  // A linked source's outputs: the live ones while it runs, else what its
+  // block's graph describes.
+  outputsOf(source) {
+    return this.instances.get(source.id)?.outputs ?? this.blockOutputs(source.block);
+  }
+
+  // What a block's graph describes with nothing connected. yq-data is loaded
+  // on first use, so the first read is empty and listeners are notified once
+  // the description is ready.
+  blockOutputs(block) {
+    if (!block) return NO_OUTPUTS;
+    const key = `${block.id}:${JSON.stringify(block.graph)}:${JSON.stringify(block.inputs || [])}`;
+    if (this.described.has(key)) return this.described.get(key) ?? NO_OUTPUTS;
+
+    this.described.set(key, null);
+    import("yq-data").then(({ Pipeline }) => {
+      const graph = blockGraph(block);
+      let outputs = NO_OUTPUTS;
+      try {
+        const pipeline = new Pipeline(graph);
+        outputs = outputsFrom(graph, pipeline.describe());
+        pipeline.destroy();
+      } catch (error) {
+        console.warn(`Cannot describe "${block.title}"`, error);
+      }
+      this.described.set(key, outputs);
+      this.describedVersion += 1;
+      this.notify();
+    });
+    return NO_OUTPUTS;
+  }
+
+  // An input's saved binding, with anything chosen this session on top.
+  bindingFor(source, inputId) {
+    const saved = source.inputBindings?.[inputId] ?? {};
+    const unsaved = this.unsavedOptions.get(`${source.id}/${inputId}`);
+    return unsaved ? { ...saved, options: { ...saved.options, ...unsaved } } : saved;
+  }
+
+  setUnsavedOptions(sourceId, inputId, options) {
+    const key = `${sourceId}/${inputId}`;
+    this.unsavedOptions.set(key, { ...this.unsavedOptions.get(key), ...options });
   }
 
   // Tells the mapping cards whether the source is still live: it is only when
@@ -191,21 +267,28 @@ class DeviceRuntime {
     const bridge = new StoreBridge({ deviceName: block.title, keyFor: () => id });
     bridge.ensure(id);
 
-    const pipeline = new yq.Pipeline(block.graph, {
+    // Built from the graph's own receivers, so it describes its outputs before
+    // anything connects; each input's real receiver is attached over its slot.
+    const graph = blockGraph(block);
+    const pipeline = new yq.Pipeline(graph, {
       onError: (error, nodeId) =>
         console.error(`${block.title}: "${nodeId}" failed`, error),
     });
     pipeline.start();
 
-    // Only the outputs the block declares. A camera node also carries the face
-    // geometry the preview draws, which nobody maps to or records.
-    const streams = [...pipeline.recordTargets()].map(([nodeId, output]) =>
-      output.pipe(filter((packet) => findOutput(block.outputs, nodeId, packet))),
+    // The graph's outputs, narrowed to the ones described: what `graph.outputs`
+    // names, plus outputs found once a device connects (`refreshOutputs`).
+    let instance;
+    const streams = [...pipeline.outputs].map(([nodeId, output]) =>
+      output.pipe(filter((packet) => findOutput(instance.outputs, nodeId, packet))),
     );
 
-    const instance = {
+    instance = {
       kind: "source",
       id: source.id,
+      block,
+      graph,
+      outputs: outputsFrom(graph, pipeline.describe()),
       pipeline,
       bridge,
       inputs: new Map(),
@@ -273,8 +356,8 @@ class DeviceRuntime {
   // cover `video` exactly. Returns a function that stops drawing. The overlay
   // reads the receiver's streams directly, outside the pipeline.
   async attachOverlay(sourceId, inputId, canvas, video) {
-    const { type, receiver } = this.instances.get(sourceId).inputs.get(inputId);
-    const layers = overlayLayers(type);
+    const { input, receiver } = this.instances.get(sourceId).inputs.get(inputId);
+    const layers = overlayLayers(input);
     if (!layers) return () => {};
 
     const { FaceOverlay } = await import("yq-data");
@@ -449,6 +532,11 @@ export function useInputStatus(sourceId, inputId) {
     deviceRuntime.subscribe,
     () => deviceRuntime.inputStatus[`${sourceId}/${inputId}`],
   );
+}
+
+// A linked source's outputs, including any its devices announced on connect.
+export function useSourceOutputs(source) {
+  return useSyncExternalStore(deviceRuntime.subscribe, () => deviceRuntime.outputsOf(source));
 }
 
 export function useIsRecording() {

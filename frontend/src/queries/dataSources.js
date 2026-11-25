@@ -1,7 +1,8 @@
 import { gql } from "@apollo/client";
 
-// A catalog entry: the yq-data graph a source runs, the device inputs it
-// connects and the outputs it streams. Shared with MindHive's backend.
+// A catalog entry: the yq-data graph a source runs, which names the devices
+// it connects and what it outputs. Shared with MindHive's backend. `inputs`
+// only for blocks stored before their receivers moved into the graph.
 const BLOCK_FIELDS = gql`
   fragment DataSourceBlockFields on DataSourceBlock {
     id
@@ -9,7 +10,6 @@ const BLOCK_FIELDS = gql`
     description
     requirementLabel
     inputs
-    outputs
     graph
   }
 `;
@@ -35,6 +35,7 @@ export const VISUAL_DATA_SOURCES = gql`
     ) {
       id
       label
+      inputBindings
       block {
         ...DataSourceBlockFields
       }
@@ -56,6 +57,17 @@ export const UNLINK_DATA_SOURCE = gql`
   mutation UnlinkDataSource($id: ID!) {
     deleteVisualDataSource(where: { id: $id }) {
       id
+    }
+  }
+`;
+
+// Saves a visual's per-input choices for one linked source, such as the
+// address of an LSL relay: `{ "<inputId>": { options: { address } } }`.
+export const UPDATE_INPUT_BINDINGS = gql`
+  mutation UpdateInputBindings($id: ID!, $inputBindings: JSON) {
+    updateVisualDataSource(where: { id: $id }, data: { inputBindings: $inputBindings }) {
+      id
+      inputBindings
     }
   }
 `;

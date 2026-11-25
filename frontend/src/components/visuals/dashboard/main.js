@@ -17,7 +17,7 @@ const collabEndpoint =
 export function QueryMainView() {
   const { visID } = useParams();
 
-  const { dataState, error, data } = useQuery(MY_VISUALS, {
+  const { dataState, error, data, refetch } = useQuery(MY_VISUALS, {
     variables: { where: { id: { equals: visID } } },
     // fetchPolicy: "network-only",
   });
@@ -34,7 +34,12 @@ export function QueryMainView() {
     <HocuspocusProviderWebsocketComponent url={collabEndpoint}>
       <HocuspocusRoom name={`visual:${visID}`}>
         {/* Keyed so another visual starts fresh, session links included. */}
-        <MainView key={visID} visID={visID} queryData={data?.visuals[0]} />
+        <MainView
+          key={visID}
+          visID={visID}
+          queryData={data?.visuals[0]}
+          refetch={refetch}
+        />
       </HocuspocusRoom>
     </HocuspocusProviderWebsocketComponent>
   );

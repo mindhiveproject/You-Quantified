@@ -20,14 +20,16 @@ function useCollabMonaco() {
   
 }*/
 
-export function CodeEditor({ setCode, isEditable }) {
+// `text` is the entry file's Y.Text, or null when the room refused us and
+// `content` is shown read-only instead.
+export function CodeEditor({ text, content, isEditable }) {
   const settings = {
     minimap: {
       enabled: false,
     },
   };
 
-  if (!isEditable) {
+  if (!isEditable || !text) {
     settings["readOnly"] = true;
   } else {
     settings["readOnly"] = false;
@@ -88,13 +90,12 @@ export function CodeEditor({ setCode, isEditable }) {
       styleEl.textContent = rules;
     };
 
-    const yText = provider.document.getText("code");
 
     provider.awareness.on("update", updateRemoteCursorStyles);
     updateRemoteCursorStyles();
 
     bindingRef.current = new MonacoBinding(
-      yText,
+      text,
       editor.getModel(),
       new Set([editor]),
       provider.awareness,
@@ -108,6 +109,12 @@ export function CodeEditor({ setCode, isEditable }) {
     };
   };
 
+  if (!text) {
+    return (
+      <Editor theme="vs-dark" defaultLanguage="javascript" value={content} options={settings} />
+    );
+  }
+
   return (
     <Editor
       onMount={handleMount}
@@ -119,8 +126,8 @@ export function CodeEditor({ setCode, isEditable }) {
 }
 
 export default function CodePane({
-  setCode,
-  code,
+  entryFile,
+  entryText,
   visName,
   isEditable,
   extensions,
@@ -141,11 +148,11 @@ export default function CodePane({
   return (
     <div className="h-100 d-flex flex-column">
       <div className="menu-bar-code d-flex justify-content-between align-items-center">
-        <h6 className="m-0 ps-4 align-self-center">script.js</h6>
+        <h6 className="m-0 ps-4 align-self-center">{entryFile?.name ?? "sketch.js"}</h6>
         <div className="d-flex align-self-center position-relative">
           <button
             className="btn btn-link small-bar-button-dark"
-            onClick={() => downloadCode(visName, code)}
+            onClick={() => downloadCode(visName, entryFile?.content ?? "")}
           >
             <span className="material-symbols-outlined">download</span>
           </button>
@@ -198,7 +205,15 @@ export default function CodePane({
         </div>
       </div>
       <div className="h-100">
-        <CodeEditor code={code} setCode={setCode} isEditable={isEditable} />
+        {entryFile && (
+          // Keyed so a different file gets a fresh editor and binding.
+          <CodeEditor
+            key={entryFile.id}
+            text={entryText}
+            content={entryFile.content}
+            isEditable={isEditable}
+          />
+        )}
       </div>
     </div>
   );
