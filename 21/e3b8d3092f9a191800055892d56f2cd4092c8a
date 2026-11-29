@@ -1,0 +1,26 @@
+frontend/src/devices/receivers.js
+  s_bb39ccf67b6331::t_d7b81fee1be3d5 57
+frontend/src/devices/runtime.js
+  s_bb39ccf67b6331::t_d7b81fee1be3d5 81,167,222,363,379,439,473
+frontend/package.json
+  s_bb39ccf67b6331::t_0505d9edcfd1e4 19
+  s_bb39ccf67b6331::t_fb2895dd5bdb8b 17
+frontend/package-lock.json
+  s_bb39ccf67b6331::t_fa82b49eb2dca5 22,24,3902-3939,3966-3974
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "21e3b8d3092f9a191800055892d56f2cd4092c8a",
+  "prompts": {},
+  "sessions": {
+    "s_bb39ccf67b6331": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "95927256-30a8-4a77-a1e3-ac47d1260ec3",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
