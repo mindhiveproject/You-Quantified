@@ -347,6 +347,22 @@ $popover-border-color: $gray-200;
   padding: 2rem;
   width: 400px;
   z-index: 102;
+
+  // Names a file. Opens under the button that asked for it: the rename button
+  // on the right, or (`.left`) the file tabs.
+  &.file-popup {
+    padding: 16px;
+    width: 340px;
+    h4 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+    &.left {
+      right: auto;
+      left: 0;
+    }
+  }
 }
 
 .border-light {
@@ -1223,6 +1239,9 @@ input.vis-name-input::placeholder {
   color: #f8f9fa !important;
   width: 48px;
   height: 48px;
+  // Stays a square when the bar is narrow, instead of squeezing against the tabs.
+  flex-shrink: 0;
+  padding: 0;
   text-decoration: none;
   display: flex !important;
   justify-content: center !important;
@@ -1233,6 +1252,52 @@ input.vis-name-input::placeholder {
 .small-bar-button-dark:hover {
   color: #1a1a1a !important;
   background: #f8f9fa !important;
+}
+
+.small-bar-button-dark:disabled {
+  color: $gray-500 !important;
+  opacity: 1;
+}
+
+// A file's tab in the code bar. Hovering fills it like the bar's buttons; the
+// open file is outlined in green.
+.code-tabs {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.code-tab {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  background: none;
+  color: #f8f9fa;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    background: #f8f9fa;
+    color: #1a1a1a;
+  }
+
+  &.active {
+    border-color: $secondary;
+    color: $secondary;
+    &:hover {
+      background: $secondary;
+      color: #1a1a1a;
+    }
+  }
+
+  // The add button: a tab as wide as it is tall.
+  &.square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
 }
 
 .small-bar-button-dark.is-active {

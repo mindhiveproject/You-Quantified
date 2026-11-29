@@ -13,7 +13,12 @@ import { SideNav } from "./side_nav";
 import { UserContext } from "../../../App";
 import { useDispatch } from "react-redux";
 import { useMutation } from "@apollo/client/react";
-import { CHANGE_VISUAL } from "../../../queries/visuals";
+import {
+  CHANGE_VISUAL,
+  CREATE_VISUAL_CODE_FILE,
+  RENAME_VISUAL_CODE_FILE,
+  DELETE_VISUAL_CODE_FILE,
+} from "../../../queries/visuals";
 import {
   useHocuspocusProvider,
   useHocuspocusEvent,
@@ -30,6 +35,17 @@ import { useLinkedSources } from "./data sources/useLinkedSources";
 import { replaceText, syncDeclaration } from "../sketch/declaration";
 
 const SAVE_DEBOUNCE_MS = 5000;
+
+// What a file added here is, by its extension. Anything else is treated as
+// JavaScript; the runtime hands the other languages to the sketch as strings.
+const LANGUAGES = {
+  js: "javascript",
+  frag: "glsl",
+  vert: "glsl",
+  glsl: "glsl",
+  css: "css",
+  html: "html",
+};
 
 const docsToJSON = (fragment) =>
   yXmlFragmentToProseMirrorRootNode(fragment, getSchema(extensions)).toJSON();
@@ -107,7 +123,40 @@ export default function MainView({ visID, queryData, refetch }) {
     return () => texts.forEach((text) => text.unobserve(read));
   }, [room, fileRows, fileText, refetch]);
 
-  const entryFile = files.find(({ role }) => role === "entry");
+  const [createCodeFile] = useMutation(CREATE_VISUAL_CODE_FILE);
+  const [renameCodeFile] = useMutation(RENAME_VISUAL_CODE_FILE);
+  const [deleteCodeFile] = useMutation(DELETE_VISUAL_CODE_FILE);
+
+  // Everything added here is a module: the sketch and the parameter declaration
+  // are the roles the runtime and the Parameters tab look for, one of each.
+  // Resolves with the new row so the editor can select it.
+  async function addFile(name) {
+    const extension = name.split(".").pop().toLowerCase();
+    const order = Math.max(0, ...files.map((file) => file.order)) + 1;
+    const { data } = await createCodeFile({
+      variables: {
+        data: {
+          visual: { connect: { id: visID } },
+          name,
+          language: LANGUAGES[extension] || "javascript",
+          role: "module",
+          order,
+          content: "",
+        },
+      },
+    });
+    await refetch();
+    return data.createVisualCodeFile;
+  }
+
+  function renameFile(fileId, name) {
+    renameCodeFile({ variables: { id: fileId, name } });
+  }
+
+  async function removeFile(fileId) {
+    await deleteCodeFile({ variables: { id: fileId } });
+    refetch();
+  }
 
   function setDocsVisibility(input) {
     changeVisMetadata({ variables: { data: { docsVisible: input } } });
@@ -208,6 +257,9 @@ export default function MainView({ visID, queryData, refetch }) {
   }, [provider, currentUser?.id, currentUser?.username]);
 
   const setters = {
+    addFile,
+    renameFile,
+    removeFile,
     changeParameters,
     setDocsVisibility,
     setExtensions,
@@ -247,8 +299,7 @@ export default function MainView({ visID, queryData, refetch }) {
           isEditable={isEditable}
           visMetadata={visMetadata}
           files={files}
-          entryFile={entryFile}
-          entryText={entryFile && room === "synced" ? fileText(entryFile.id) : null}
+          fileText={(fileId) => (room === "synced" ? fileText(fileId) : null)}
           isStopped={isStopped}
           popupVisuals={popupVisuals}
           currentScreen={currentScreen}
