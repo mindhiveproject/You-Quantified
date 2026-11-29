@@ -1,0 +1,46 @@
+"frontend/src/components/visuals/dashboard/data mappings/data_management.js"
+  s_4128ecb72620d9::t_c7e3b9a9f1cff7 7,50,81-84,134,201,246
+  s_4128ecb72620d9::t_d8eac9909d3cb7 198-200,202-204
+frontend/src/components/visuals/dashboard/popup.js
+  s_4128ecb72620d9::t_3c5f62d493f2aa 53-62
+frontend/src/devices/bridge.js
+  s_4128ecb72620d9::t_a79c2a0795f334 10-14,52,72-74
+"frontend/src/components/visuals/dashboard/data mappings/dropdown_menu.js"
+  s_4128ecb72620d9::t_a35d7f28a144e2 1
+  s_4128ecb72620d9::t_c7e3b9a9f1cff7 2,4-6,8-11,14,26-43,49-50,59-71,74,76-86,88,98-99,115-126,128-137,144-196
+  s_4128ecb72620d9::t_d8eac9909d3cb7 87,89-97,113,197-209
+frontend/src/devices/mappings.js
+  s_4128ecb72620d9::t_c7e3b9a9f1cff7 10-11,34
+  s_4128ecb72620d9::t_a79c2a0795f334 1-9,12-33,35-36
+"frontend/src/components/visuals/dashboard/data mappings/main.js"
+  s_4128ecb72620d9::t_c7e3b9a9f1cff7 12,41
+  s_4128ecb72620d9::t_3c5f62d493f2aa 4
+  s_4128ecb72620d9::t_2fcf64b85328a0 32
+frontend/src/devices/runtime.js
+  s_4128ecb72620d9::t_a79c2a0795f334 11,121,265-267,283,297-300
+frontend/src/components/visuals/dashboard/visual_screen.js
+  s_4128ecb72620d9::t_c7e3b9a9f1cff7 84
+frontend/src/store/store.js
+  s_4128ecb72620d9::t_a79c2a0795f334 2,14-18,20
+"frontend/src/components/visuals/dashboard/data sources/main.js"
+  s_4128ecb72620d9::t_038ed2766cbc01 1
+  s_4128ecb72620d9::t_3c5f62d493f2aa 5,51
+frontend/src/components/visuals/dashboard/admin_notice.js
+  s_4128ecb72620d9::t_3c5f62d493f2aa 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b80a3a66534cf1bd5c3fd5734fe83c23c4c4fc1b",
+  "prompts": {},
+  "sessions": {
+    "s_4128ecb72620d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65d282f8-af90-4a33-86ad-1bc71fabfec4",
+        "model": "unknown"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
