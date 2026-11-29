@@ -7,7 +7,11 @@ import store from "../store/store";
 const FLUSH_INTERVAL_MS = 33;
 
 // Turns yq-data packets into the shape visuals map to: for each device key,
-// `dataStream[key] = { <channel label>: <latest value> }`.
+// `dataStream[key] = { <channel>: <latest value> }`. A packet from a linked
+// source arrives with the key of its output, and its channels are named by
+// that and their index (`channelKey`), which is how a mapping finds them
+// whether or not the source has connected yet. Any other packet names its
+// channels by their label.
 //
 // `keyFor(packet)` says which store entry a packet belongs to. Most devices are
 // one entry; LSL is one per stream, so each shows up as its own source in the
@@ -45,7 +49,7 @@ export class StoreBridge {
     });
   }
 
-  handle(packet) {
+  handle(packet, outputKey) {
     const key = this.keyFor(packet);
     this.ensure(key);
     const values = this.latest.get(key);
@@ -65,7 +69,9 @@ export class StoreBridge {
       for (let c = 0; c < channelCount; c += 1) {
         const value = packet.data[last + c];
         if (Number.isFinite(value)) {
-          values[info?.[c]?.label ?? `channel ${c + 1}`] = value;
+          values[
+            outputKey ? `${outputKey}::${c}` : info?.[c]?.label ?? `channel ${c + 1}`
+          ] = value;
         }
       }
     }

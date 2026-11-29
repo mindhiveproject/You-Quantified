@@ -4,6 +4,7 @@ import PopupButton from "../popup";
 import { DataManualSlider, DataAutoSlider } from "./sliders";
 import { ParameterDropDown } from "./dropdown_menu";
 import { selectDataMappings } from "../../utility/selectors";
+import { toSaved } from "../../../../devices/mappings";
 
 // Fix the problem where data doesn't get auto mapped when you enter
 // Change the buffer length in the auto slider
@@ -46,6 +47,7 @@ function DataCard({
   visInfo,
   updateParameter,
   changeDeclaration,
+  sources,
 }) {
   // Represents an individual parameter
 
@@ -76,6 +78,10 @@ function DataCard({
         userSelected,
       },
     });
+    // A linked source's stream is saved with the visual.
+    if (userSelected && custom) {
+      updateParameter(visParameter, { mapping: toSaved(sourceName, sources) });
+    }
   }
 
   return (
@@ -125,6 +131,7 @@ function DataCard({
             changeSource={changeSource}
             parameter={visParameter}
             dataMappings={dataMappings}
+            sources={sources}
           />
         )}
         <ParameterManager
@@ -188,7 +195,13 @@ function NameForm({ visInfo, initialName = "", confirmLabel, icon, onConfirm, on
   );
 }
 
-export default function DataManagement({ changeParameters, changeDeclaration, visInfo, custom }) {
+export default function DataManagement({
+  changeParameters,
+  changeDeclaration,
+  sources,
+  visInfo,
+  custom,
+}) {
   // Contains every parameter's card, based on the current visInfo
 
   const dataMappings = useSelector(selectDataMappings);
@@ -230,6 +243,7 @@ export default function DataManagement({ changeParameters, changeDeclaration, vi
           custom={custom}
           updateParameter={updateParameter}
           changeDeclaration={changeDeclaration}
+          sources={sources}
         />
       ))}
     </div>

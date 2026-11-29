@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { fromSaved } from "../devices/mappings";
 
 const initialState = {
   params: {},
@@ -10,12 +11,13 @@ const initialState = {
 
 
 // `value` is only set once something moves it (a knob, a stream); until then
-// the parameter is at its declared default. `normalize` and `rangeOverride`
-// start as the visual saved them.
-function initialParamState({ name, normalize = false, rangeOverride = null }) {
+// the parameter is at its declared default. The mapping, `normalize` and
+// `rangeOverride` start as the visual saved them; a mapping chosen in this
+// session by someone who can't save one is remembered for the session.
+function initialParamState({ name, mapping: saved, normalize = false, rangeOverride = null }) {
+  let mapping = fromSaved(saved);
   const stored = sessionStorage.getItem(`mapping_${name}`);
-  let mapping = "Manual";
-  if (stored) {
+  if (mapping === "Manual" && stored) {
     try {
       mapping = JSON.parse(stored);
     } catch (e) {

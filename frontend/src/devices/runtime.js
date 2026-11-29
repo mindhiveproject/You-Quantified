@@ -8,7 +8,7 @@ import {
   overlayLayers,
 } from "./receivers";
 import { StoreBridge } from "./bridge";
-import { blockGraph, blockInputs, findOutput, outputsFrom } from "./outputs";
+import { blockGraph, blockInputs, findOutput, outputKey, outputsFrom } from "./outputs";
 
 // What `outputsOf` returns for a block not described yet; one array, so
 // useSyncExternalStore sees the same snapshot until it is.
@@ -118,8 +118,7 @@ class DeviceRuntime {
 
   /* ------------------------------ sources ----------------------------- */
 
-  // Store entries are keyed by name, which is what the mapping dropdown shows.
-  // A second copy of the same source gets a number.
+  // A recording's store entry is keyed by its name. A second copy gets a number.
   uniqueId(wanted) {
     const taken = store.getState().deviceMeta;
     let id = wanted;
@@ -263,7 +262,9 @@ class DeviceRuntime {
   // Builds the source's pipeline, the first time one of its inputs connects.
   openSource(yq, source) {
     const { block } = source;
-    const id = this.uniqueId(source.label || block.title);
+    // Keyed by the linked source's id, which is what a mapping names, and is
+    // known before the source connects.
+    const id = source.id;
     const bridge = new StoreBridge({ deviceName: block.title, keyFor: () => id });
     bridge.ensure(id);
 
@@ -279,6 +280,7 @@ class DeviceRuntime {
     // The graph's outputs, narrowed to the ones described: what `graph.outputs`
     // names, plus outputs found once a device connects (`refreshOutputs`).
     let instance;
+    const nodes = [...pipeline.outputs.keys()];
     const streams = [...pipeline.outputs].map(([nodeId, output]) =>
       output.pipe(filter((packet) => findOutput(instance.outputs, nodeId, packet))),
     );
@@ -292,8 +294,10 @@ class DeviceRuntime {
       pipeline,
       bridge,
       inputs: new Map(),
-      subscriptions: streams.map((stream) =>
-        stream.subscribe((packet) => bridge.handle(packet)),
+      subscriptions: streams.map((stream, i) =>
+        stream.subscribe((packet) =>
+          bridge.handle(packet, outputKey(findOutput(instance.outputs, nodes[i], packet))),
+        ),
       ),
       recordSources: () => streams,
     };

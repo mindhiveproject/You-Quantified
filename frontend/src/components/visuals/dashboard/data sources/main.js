@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { UserContext } from "../../../../App";
 import { deviceRuntime, useIsRecording } from "../../../../devices/runtime";
 import { Modal } from "../../../modal";
+import { AdminNotice } from "../admin_notice";
 import { EditModalManager } from "../edit";
 import { SourceCard } from "./source_card";
 import { LinkSourceModal } from "./link_modal";
@@ -14,8 +14,6 @@ export default function DataSourcesWindow({ visMetadata, linkedSources, isEditab
   const { sources, link, unlink } = linkedSources;
   const [modal, setModal] = useState(null);
   const closeModal = () => setModal(null);
-  const { currentUser } = useContext(UserContext);
-  const isAdminEdit = currentUser?.isAdmin && visMetadata?.author?.id !== currentUser.id;
 
   return (
     <div className="d-flex flex-column h-100 overflow-clip">
@@ -50,14 +48,7 @@ export default function DataSourcesWindow({ visMetadata, linkedSources, isEditab
         </div>
       )}
 
-      {isAdminEdit && (
-        <div className="notice-bar">
-          <p className="m-0">
-            You're using an admin account. Changes you make to this visual will be
-            saved this way for every user.
-          </p>
-        </div>
-      )}
+      <AdminNotice visMetadata={visMetadata} />
 
       <div className="overflow-auto p-4 d-flex flex-column gap-4">
         <div>

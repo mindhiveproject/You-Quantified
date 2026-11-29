@@ -50,17 +50,16 @@ export default function PopupButton({
       >
         {open && (
           <>
-            <div className={`d-flex justify-content-between align-items-start ${subtitle ? "mb-1" : "mb-3"}`}>
-              <h4 className="mb-0">{heading}</h4>
-              <button
-                type="button"
-                className="btn btn-link text-dark p-0"
-                onClick={close}
-                aria-label="Close"
-              >
-                <i className="bi bi-x fs-5"></i>
-              </button>
-            </div>
+            <h4 className={subtitle ? "mb-1" : "mb-3"}>{heading}</h4>
+            <button
+              type="button"
+              className="btn btn-link text-dark p-0 position-absolute lh-1"
+              style={{ top: 16, right: 16 }}
+              onClick={close}
+              aria-label="Close"
+            >
+              <i className="bi bi-x fs-5"></i>
+            </button>
             {subtitle && <p className="mb-4">{subtitle}</p>}
             {children(close)}
           </>
