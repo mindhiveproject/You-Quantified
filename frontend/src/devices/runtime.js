@@ -78,7 +78,7 @@ class DeviceRuntime {
   }
 
   async openCamera() {
-    const yq = await import("yq-data");
+    const yq = await import("@mindhive_science/yq-data");
     const video = document.createElement("video");
     video.muted = true;
     video.playsInline = true;
@@ -164,7 +164,7 @@ class DeviceRuntime {
       return;
     }
 
-    const yq = await import("yq-data");
+    const yq = await import("@mindhive_science/yq-data");
     const instance = this.instances.get(source.id) ?? this.openSource(yq, source);
     // Keyed by the input's own id: a block's graph names its source nodes after
     // its inputs, so two headsets of the same kind get separate slots.
@@ -219,7 +219,7 @@ class DeviceRuntime {
     if (this.described.has(key)) return this.described.get(key) ?? NO_OUTPUTS;
 
     this.described.set(key, null);
-    import("yq-data").then(({ Pipeline }) => {
+    import("@mindhive_science/yq-data").then(({ Pipeline }) => {
       const graph = blockGraph(block);
       let outputs = NO_OUTPUTS;
       try {
@@ -360,7 +360,7 @@ class DeviceRuntime {
     const layers = overlayLayers(input);
     if (!layers) return () => {};
 
-    const { FaceOverlay } = await import("yq-data");
+    const { FaceOverlay } = await import("@mindhive_science/yq-data");
     const overlay = new FaceOverlay(canvas, { video, layers });
     const detach = overlay.attach(receiver);
     overlay.start();
@@ -376,7 +376,7 @@ class DeviceRuntime {
   // from before the yq-data migration are converted on the way in.
   async loadRecording(source, name) {
     const { blob, legacy } = await prepareRecording(source);
-    const yq = await import("yq-data");
+    const yq = await import("@mindhive_science/yq-data");
 
     const receiver = new yq.FileReplayReceiver();
     await receiver.connect(blob);
@@ -436,7 +436,7 @@ class DeviceRuntime {
   }
 
   async startRecording() {
-    const yq = await import("yq-data");
+    const yq = await import("@mindhive_science/yq-data");
     this.recorder = new yq.Recorder();
     this.instances.forEach((instance) => this.recordInstance(instance));
     this.recorder.start();
@@ -470,7 +470,7 @@ class DeviceRuntime {
       this.pendingMarkers.set(
         id,
         (async () => {
-          const yq = await import("yq-data");
+          const yq = await import("@mindhive_science/yq-data");
           const receiver = new yq.MarkerReceiver({ deviceID: id });
           receiver.connect();
           const bridge = new StoreBridge({

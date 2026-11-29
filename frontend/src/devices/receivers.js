@@ -54,7 +54,7 @@ export async function createReceiver(input, binding, { videoElement } = {}) {
   if (input.device === "muse" && !navigator.bluetooth) {
     throw new Error("This browser can't use Bluetooth. Try Chrome or Edge.");
   }
-  const yq = await import("yq-data");
+  const yq = await import("@mindhive_science/yq-data");
   const options = { ...(input.options || {}), ...(binding?.options || {}) };
   if (input.device === "emotiv") Object.assign(options, emotivCredentials());
   return yq.createReceiver(input.device, { ...options, videoElement });
