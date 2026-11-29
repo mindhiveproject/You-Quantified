@@ -1,0 +1,66 @@
+frontend/src/components/visuals/dashboard/code/code_editor.js
+  s_4128ecb72620d9::t_48942612461658 373
+frontend/src/scss/custom.scss
+  s_4128ecb72620d9::t_5c230c851879bd 1693-1723
+  s_4128ecb72620d9::t_c46ea2bc96ac59 1758
+  s_4128ecb72620d9::t_bd5ade15885cfb 365,367-369,1763-1766
+  s_4128ecb72620d9::t_d478915b307de3 1776
+  s_4128ecb72620d9::t_48942612461658 347-348,356-357,362-364,366,370-377
+  s_4128ecb72620d9::t_9f3d5457809874 536-537,1757,1759-1762,1767-1775,1777-1785,1787
+  s_4128ecb72620d9::t_d406ae107cbde2 378,1786
+"frontend/src/components/visuals/dashboard/data mappings/data_management.js"
+  s_4128ecb72620d9::t_bd5ade15885cfb 172
+  s_4128ecb72620d9::t_69d63d679ece1f 1,3,6,11,18-22,27-28,48,56-59,92-97,99-116,123-130,133-135,142-146,148-150,154-169,173,177-187,191,232,241-250,252-263
+frontend/src/components/visuals/menu/new.js
+  s_4128ecb72620d9::t_805a654a7694cf 31,84,93,185
+frontend/src/components/visuals/dashboard/main_view.js
+  s_4128ecb72620d9::t_0310e74cf125d4 36,180-191,277
+"frontend/src/components/visuals/dashboard/data mappings/sliders.js"
+  s_4128ecb72620d9::t_bd5ade15885cfb 241
+  s_4128ecb72620d9::t_92d9b71240c76d 141-144,147-149
+  s_4128ecb72620d9::t_da3614a4461526 1,3-4,6,8-9,11-12,14-17,20-22,24-26,28-29,31-32,34-39,43-50,52-71,78-85,93,99,102-103,106-107,109,115,118,120-123,126,129-133,135-138,150-152,154-169,171-172,174-176,183-197,199-202,204-205,207-213,215,217-224,228,231-234,237-240,242-243,245-247
+  s_4128ecb72620d9::t_5c230c851879bd 170,173,177-182
+  s_4128ecb72620d9::t_d478915b307de3 76-77,145-146
+frontend/src/components/visuals/utility/selectors.js
+  s_4128ecb72620d9::t_f5d53cb25d6850 27-29,31-35
+frontend/src/components/visuals/sketch/parameterTypes.js
+  s_4128ecb72620d9::t_221901195c4c4b 120
+  s_4128ecb72620d9::t_fb5809bbe4057a 1-119,121-123
+frontend/src/components/visuals/dashboard/popup.js
+  s_4128ecb72620d9::t_dc1c2e6a0dfdaf 53,64
+  s_4128ecb72620d9::t_8d7b1f57e1f1e4 1-22,24-52,66-71
+  s_4128ecb72620d9::t_bd5ade15885cfb 23,54-63,65
+"frontend/src/components/visuals/dashboard/data mappings/value_controls.js"
+  s_4128ecb72620d9::t_5c230c851879bd 54
+  s_4128ecb72620d9::t_bd5ade15885cfb 45,47-53,55-56,93-103
+  s_4128ecb72620d9::t_e71d165f94bc54 1-44,46,57-92,104-142
+frontend/src/components/visuals/dashboard/visual_screen.js
+  s_4128ecb72620d9::t_0310e74cf125d4 83
+frontend/src/store/store.js
+  s_4128ecb72620d9::t_f5d53cb25d6850 5-6,12-15,25,55-56,62-75,95-96,102-103,106,108
+frontend/src/components/visuals/dashboard/p5window/p5window.js
+  s_4128ecb72620d9::t_bab6b4f70970e3 2,8,20,50-52
+frontend/src/components/visuals/sketch/SketchFrame.js
+  s_4128ecb72620d9::t_bab6b4f70970e3 15,17,23-24,43,46-47
+"frontend/src/components/visuals/dashboard/data mappings/main.js"
+  s_4128ecb72620d9::t_0310e74cf125d4 7-13,37
+"frontend/src/components/visuals/dashboard/data mappings/dropdown_menu.js"
+  s_4128ecb72620d9::t_07ac33467e1537 45-51,88,94,119,129
+  s_4128ecb72620d9::t_dc1c2e6a0dfdaf 1,3,23,25,55-63,65,69,72,98,101,110,125,127,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1d3aec365f31c5c401bb465618bbd7013fa55028",
+  "prompts": {},
+  "sessions": {
+    "s_4128ecb72620d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65d282f8-af90-4a33-86ad-1bc71fabfec4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
