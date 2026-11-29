@@ -28,7 +28,7 @@ draw = () => {
 
 export function NewVisual() {
   const { currentUser } = useContext(UserContext);
-  const [allParams, setAllParams] = useState([{ name: "", suggested: "" }]);
+  const [allParams, setAllParams] = useState([{ name: "" }]);
   const [initCode, setInitCode] = useState(false);
   const [visName, setVisName] = useState("");
   const [visDescription, setVisDescription] = useState("");
@@ -75,16 +75,13 @@ export function NewVisual() {
     } else if (!nameRegex.test(name) || profanity.exists(name)) {
       errors.push(`${label} has an invalid name`);
     }
-    if (!validateCommaSeparatedList(param?.suggested ?? "")) {
-      errors.push(`${label} has an invalid suggested list`);
-    }
   });
 
   const isFormValid =
     !loading && missing.length === 0 && errors.length === 0;
 
   function createNewParam() {
-    const newItem = { name: "", suggested: "" };
+    const newItem = { name: "" };
     setAllParams((prevParams) => [...prevParams, newItem]);
   }
 
@@ -93,9 +90,7 @@ export function NewVisual() {
     if (!isFormValid) {
       return;
     }
-    const params = allParams.map((item) => {
-      return { name: item?.name, suggested: item?.suggested.split(/,\s*|,/) };
-    });
+    const params = allParams.map((item) => ({ name: item?.name }));
 
     let codeFile = initCode;
     if (!codeFile) {
@@ -187,8 +182,7 @@ export function NewVisual() {
             </span>
           </h5>
           <p className="mb-2">
-            All parameters must have at least a name. Optionally, write a list
-            of suggested streams.
+            Every parameter needs a name. Your sketch reads its value by that name.
           </p>
           {allParams.map((item, idx) => (
             <ParamItem
@@ -348,14 +342,6 @@ function ParamItem({ myParam, setAllParams, idx, allParamsLength }) {
           value={myParam?.name ?? ""}
           onChange={(e) => updateParams({ ...myParam, name: e.target.value })}
         ></input>
-        <input
-          className="form-control col-suggested"
-          placeholder="Suggested (i.e. Alpha, Beta, Gamma)"
-          value={myParam?.suggested ?? ""}
-          onChange={(e) =>
-            updateParams({ ...myParam, suggested: e.target.value })
-          }
-        ></input>
         <button
           className="btn btn-outline-danger fw-medium"
           onClick={deleteParameter}
@@ -366,38 +352,4 @@ function ParamItem({ myParam, setAllParams, idx, allParamsLength }) {
       </div>
     </div>
   );
-}
-
-export function validateCommaSeparatedList(input) {
-  // Check if input is a string
-
-  if (input === "") {
-    return true;
-  }
-
-  if (typeof input !== "string") {
-    return false;
-  }
-
-  // Trim leading and trailing whitespace
-  input = input.trim();
-
-  // Check if the input is empty after trimming
-  if (input === "") {
-    return false;
-  }
-
-  // Split the input by commas
-  const items = input.split(",");
-
-  // Check if each item is not empty and does not contain only whitespace
-  for (let item of items) {
-    item = item.trim();
-    if (item === "") {
-      return false;
-    }
-  }
-
-  // If all checks pass, return true
-  return true;
 }

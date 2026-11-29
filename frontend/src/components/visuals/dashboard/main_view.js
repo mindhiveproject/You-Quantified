@@ -33,6 +33,7 @@ import { userColor } from "../../../utility/user_colors";
 import { deviceRuntime } from "../../../devices/runtime";
 import { useLinkedSources } from "./data sources/useLinkedSources";
 import { replaceText, syncDeclaration } from "../sketch/declaration";
+import { updateParameter } from "../sketch/parametersFile";
 
 const SAVE_DEBOUNCE_MS = 5000;
 
@@ -176,6 +177,18 @@ export default function MainView({ visID, queryData, refetch }) {
     changeVisMetadata({ variables: { data: { parameters: input } } });
   }
 
+  // Changes fields of one parameter's declaration in the sketch's code: its
+  // type, its default. Read from the text itself, so edits made a moment apart
+  // never undo each other. An entry that isn't a plain object literal (a
+  // computed one) can't be edited safely and is left alone.
+  function changeDeclaration(name, patch) {
+    const declaration = files.find(({ role }) => role === "parameters");
+    if (!declaration) return;
+    const text = fileText(declaration.id);
+    const next = updateParameter(text.toString(), name, patch);
+    if (next !== null) replaceText(text, next);
+  }
+
   function setExtensions(input) {
     _setVisMetadata({ ...visMetadata, extensions: input });
     changeVisMetadata({ variables: { data: { extensions: input } } });
@@ -261,6 +274,7 @@ export default function MainView({ visID, queryData, refetch }) {
     renameFile,
     removeFile,
     changeParameters,
+    changeDeclaration,
     setDocsVisibility,
     setExtensions,
     setPopupVisuals,

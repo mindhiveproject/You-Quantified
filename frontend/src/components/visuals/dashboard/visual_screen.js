@@ -80,6 +80,7 @@ export function VisualScreen({
           visInfo={visMetadata}
           custom={isEditable}
           changeParameters={setters.changeParameters}
+          changeDeclaration={setters.changeDeclaration}
           hidden={currentScreen.left !== "dashboard"}
         />
       </SplitPaneLeft>

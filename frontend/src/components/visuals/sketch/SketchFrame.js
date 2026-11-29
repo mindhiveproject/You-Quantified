@@ -12,15 +12,16 @@ import buildSketchDocument, { PROTOCOL } from "./buildSketchDocument";
  * @param {Record<string, any>} params - Current value per parameter name.
  * @param {(log: {message, type, stack?, lineno?, colno?}) => void} onLog
  * @param {(payload: object) => void} onEvent - The sketch called `sendEvent`.
+ * @param {(parameters: object) => void} onDeclare - The sketch declared its parameters.
  */
-export function SketchFrame({ files, extensions, params, onLog, onEvent }) {
+export function SketchFrame({ files, extensions, params, onLog, onEvent, onDeclare }) {
   const frameRef = useRef(null);
   const portRef = useRef(null);
   const paramsRef = useRef(params);
   paramsRef.current = params;
   // Read through a ref so inline handlers don't rebuild the connection.
-  const handlers = useRef({ onLog, onEvent });
-  handlers.current = { onLog, onEvent };
+  const handlers = useRef({ onLog, onEvent, onDeclare });
+  handlers.current = { onLog, onEvent, onDeclare };
 
   // A fresh nonce per document, so a stale frame's messages are ignored.
   const { html, nonce, entryLine } = useMemo(() => {
@@ -39,9 +40,11 @@ export function SketchFrame({ files, extensions, params, onLog, onEvent }) {
 
     function onFrameMessage({ data }) {
       if (data?.protocol !== PROTOCOL) return;
-      const { onLog, onEvent } = handlers.current;
+      const { onLog, onEvent, onDeclare } = handlers.current;
       if (data.type === "event") {
         onEvent(data.payload ?? { [data.label]: data.value });
+      } else if (data.type === "declare") {
+        onDeclare(data.parameters);
       } else if (data.type === "log") {
         onLog({ message: data.message, type: data.level === "error" ? "error" : "log" });
       } else if (data.type === "error") {

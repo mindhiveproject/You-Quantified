@@ -312,10 +312,6 @@ $popover-border-color: $gray-200;
   backdrop-filter: blur(8px);
 }
 
-.custom-popover-width {
-  max-width: 100vw !important;
-}
-
 .form-control:focus {
   border-color: $primary !important;
 }
@@ -348,9 +344,8 @@ $popover-border-color: $gray-200;
   width: 400px;
   z-index: 102;
 
-  // Names a file. Opens under the button that asked for it: the rename button
-  // on the right, or (`.left`) the file tabs.
-  &.file-popup {
+  // A popup with a heading and a form in it: naming a file, tuning a parameter.
+  &.popup-form {
     padding: 16px;
     width: 340px;
     h4 {
@@ -358,9 +353,28 @@ $popover-border-color: $gray-200;
       font-weight: 600;
       line-height: 20px;
     }
+
+    // Under the file tabs, rather than the button on the right.
     &.left {
       right: auto;
       left: 0;
+    }
+
+    // As a native popover under the button that opened it (see `PopupButton`):
+    // it opens at the button's left edge, or at its right edge with `.end`.
+    // On the page rather than over the code, so it is white with a black outline.
+    &.anchored {
+      background-color: $white;
+      border-color: $black;
+      color: $black;
+      position: fixed;
+      inset: auto;
+      margin: 0.25rem 0;
+      position-area: bottom span-right;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      &.end {
+        position-area: bottom span-left;
+      }
     }
   }
 }
@@ -519,19 +533,13 @@ $popover-border-color: $gray-200;
   margin-top: -1px;
 
   .col-name {
-    width: 30%;
-    max-width: 30%;
+    width: 90%;
+    max-width: 90%;
     margin-right: -1px;
   }
 
   input:focus {
     z-index: 1;
-  }
-
-  .col-suggested {
-    width: 60%;
-    max-width: 60%;
-    margin-right: -1px;
   }
 
   button {
@@ -1682,18 +1690,37 @@ $side-nav-outline: 1px solid $black;
   }
 }
 
-// Top-layer popover anchored to its .mapping-btn (anchor set inline).
-// Resets the UA popover styles (centered, bordered, padded).
-.mapping-popover {
-  width: 300px;
-  inset: auto;
-  margin: 0.25rem 0;
-  padding: 0;
-  border: none;
-  background-color: $black;
-  color: $white;
-  position-area: bottom span-right;
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+// A checkbox drawn as a square that fills green when it is on. The input before
+// it is hidden (`.visually-hidden`) but still takes the click and the focus.
+.check-square {
+  flex-shrink: 0;
+  width: 18px;
+  height: 19px;
+  border: 1px solid $black;
+  background-color: $white;
+}
+
+input:checked + .check-square {
+  background-color: $secondary;
+}
+
+input:focus-visible + .check-square {
+  outline: 2px solid $primary;
+}
+
+// A setting in a popup, on a light background: its checkbox leads the name and
+// what it does.
+.popup-setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background-color: $gray-100;
+  cursor: pointer;
+
+  .check-square {
+    margin-top: 2px;
+  }
 }
 
 .value-box {
@@ -1725,6 +1752,37 @@ $side-nav-outline: 1px solid $black;
     background-color: $gray-200;
     small {
       color: $gray-600;
+    }
+  }
+
+  // Text needs more room than a number.
+  &.wide {
+    width: 176px;
+  }
+
+  // A boolean: a square that fills green when it is on, and what it says.
+  &.boolean {
+    padding: 0 8px;
+    cursor: pointer;
+  }
+
+  input[type="color"] {
+    height: 20px;
+    cursor: pointer;
+  }
+
+  // The trigger: a button in the shape of the box.
+  &.action {
+    width: 112px;
+    background: none;
+    text-align: start;
+
+    &:hover {
+      background-color: $black;
+      color: $white;
+      small {
+        color: $gray-400;
+      }
     }
   }
 }

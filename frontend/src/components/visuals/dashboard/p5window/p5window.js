@@ -1,10 +1,11 @@
 import { PopupComponent } from "./popup_component";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import React, { useEffect } from "react";
 import { selectParamValues } from "../../utility/selectors";
 import { useSearchParams, useParams } from "react-router-dom";
 import { EventMarkerStream } from "../../../devices/stream functions/event_markers";
 import { SketchFrame } from "../../sketch/SketchFrame";
+import { normalizeDeclarations } from "../../sketch/parameterTypes";
 
 export function VisualsWindow({
   files,
@@ -16,6 +17,7 @@ export function VisualsWindow({
 }) {
   // Window with the visuals. It loads and manages the React components that enter
   const params = useSelector(selectParamValues);
+  const dispatch = useDispatch();
 
   const { visID } = useParams();
   const eventStream = new EventMarkerStream(visID);
@@ -45,6 +47,9 @@ export function VisualsWindow({
       params={params}
       onLog={onLog}
       onEvent={(payload) => eventStream.streamEventMarkers(payload)}
+      onDeclare={(parameters) =>
+        dispatch({ type: "params/declare", payload: normalizeDeclarations(parameters) })
+      }
     />
   );
 

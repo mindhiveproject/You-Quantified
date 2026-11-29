@@ -1,106 +1,88 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Popover from "react-bootstrap/Popover";
+import PopupButton from "../popup";
+import { ValueBox, ValueSliders } from "./value_controls";
 import { selectParamValues } from "../../utility/selectors";
+import { KIND_LABELS, normalizeDeclarations, retype } from "../../sketch/parameterTypes";
 
-// Change the z-index of the dropdown
-// Change the name of the "Manual"/"Range" Slider
+// What a parameter is until its sketch declares it.
+const UNDECLARED = { type: "number", default: 0, min: 0, max: 1 };
 
+// How long the knob rests before its value is written as the new default.
+const SAVE_DELAY = 500;
+
+export function DataManualSlider({ parameter, custom, changeDeclaration }) {
+  // This is the card's control when the parameter isn't connected to a stream.
+  // Its value is the parameter's default: moving the knob moves the default,
+  // which is saved to the sketch's declaration, so it is what the visual opens with.
+
+  const dispatch = useDispatch();
+  const declaration = useSelector((state) => state.declared[parameter]) ?? UNDECLARED;
+  const value = useSelector(selectParamValues)[parameter] ?? declaration.default;
+  const saveTimer = useRef(null);
+
+  // Writes a change to the declaration into the sketch, and into the store so
+  // the card follows without waiting for the sketch to declare itself again.
+  function saveDeclaration(patch) {
+    dispatch({
+      type: "params/declare",
+      payload: normalizeDeclarations({ [parameter]: { ...declaration, ...patch } }),
+    });
+    changeDeclaration(parameter, patch);
+  }
+
+  function setValue(next) {
+    dispatch({ type: "params/update", payload: { name: parameter, value: next } });
+    if (!custom) return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => saveDeclaration({ default: next }), SAVE_DELAY);
+  }
+
+  return (
+    <div className="d-flex">
+      <ValueBox declaration={declaration} value={value} onChange={setValue} />
+      <PopupButton
+        end
+        buttonClass="btn btn-dark btn-60 square"
+        title="Tune value"
+        button={<span className="material-symbols-outlined">discover_tune</span>}
+        heading="Value"
+        subtitle="Choose the data type and set the value"
+      >
+        {() => (
+          <>
+            {custom && (
+              <select
+                className="form-select mb-3"
+                aria-label="Data type"
+                value={declaration.type}
+                onChange={(e) => saveDeclaration(retype(declaration, e.target.value))}
+              >
+                {Object.entries(KIND_LABELS).map(([kind, label]) => (
+                  <option key={kind} value={kind}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            )}
+            <ValueSliders declaration={declaration} value={value} onChange={setValue} />
+          </>
+        )}
+      </PopupButton>
+    </div>
+  );
+}
+
+const round = (value) => Math.round(value * 1000) / 1000;
 
 function normalizeValue(value, min, max) {
   return (value - min) / (max - min);
 }
 
-export function DataManualSlider({ parameter }) {
-  // This function is the list item when it is connected not connected to a datastream
-  // It contains the logic to handle changing into manual mode, setting auto-range, and setting the value of the parameter, to the stream value.
-
-  const params = useSelector(selectParamValues);
-  const valor = params?.[parameter] ?? 0;
-  const dispatch = useDispatch();
-
-  // Defines min and max of slider
-  const min = 0;
-  const max = 1;
-
-  // Handles updating the values of the slider
-  // This is what must be replaced with the action
-  const handleInputChange = (e) => {
-    dispatch({
-      type: "params/update",
-      payload: {
-        name: parameter,
-        value: e.target.value,
-      },
-    });
-  };
-
-  // Handles changing the values of the input
-  const handleFormChange = (e) => {
-    e.preventDefault();
-    let formValue = e.target.value;
-    dispatch({
-      type: "params/update",
-      payload: {
-        name: parameter,
-        value: formValue,
-      },
-    });
-    e.target.value = formValue;
-  };
-
-  const sliderToolTip = (
-    <Popover id="popover-basic" className="rounded-0 w-25">
-      <Popover.Header as="h5" className="rounded-0">
-        Value
-      </Popover.Header>
-      <Popover.Body>
-        <input
-          type="range"
-          className="form-range align-self-center"
-          onChange={handleInputChange}
-          id="customRange1"
-          autoComplete="off"
-          value={valor || 0}
-          step={0.01}
-          min={min}
-          max={max}
-        />
-      </Popover.Body>
-    </Popover>
-  );
-  return (
-    <div className="d-flex">
-      <label className="value-box">
-        <small>Value</small>
-        <input
-          type="number"
-          className="no-spin"
-          value={valor || 0}
-          onChange={handleFormChange}
-          min={0}
-          max={1}
-          step={0.01}
-        />
-      </label>
-      <OverlayTrigger
-        trigger="click"
-        placement="bottom"
-        rootClose={true}
-        overlay={sliderToolTip}
-      >
-        <button className="btn btn-dark btn-60 square" title="Slider">
-          <span className="material-symbols-outlined">discover_tune</span>
-        </button>
-      </OverlayTrigger>
-    </div>
-  );
-}
-
-export function DataAutoSlider({ dataMappings, parameter }) {
-  // This function is the list item when it is connected to a data stream.
-  // It contains the logic to handle changing into manual mode, setting auto-range, and setting the value of the parameter, to the stream value.
+export function DataAutoSlider({ dataMappings, parameter, custom, saveScaling }) {
+  // This is the card's control when the parameter is connected to a stream. It
+  // sets the range the stream's values are rescaled from, and fills the
+  // parameter with them.
 
   const stream = useSelector((state) => state.dataStream);
   const select = dataMappings[parameter];
@@ -108,167 +90,66 @@ export function DataAutoSlider({ dataMappings, parameter }) {
   const lastValidSource = useRef(undefined);
 
   const currentSource = stream?.[select[0]]?.[select[1]];
-  
+
   useEffect(() => {
     if (currentSource !== undefined) {
       lastValidSource.current = currentSource;
     }
   }, [currentSource]);
-  
+
   const source = currentSource !== undefined ? currentSource : lastValidSource.current ?? 0;
 
-  const range = useSelector((state) => state.params[parameter].range);
+  const { normalize, rangeOverride } = useSelector((state) => state.params[parameter]);
+  const declaration = useSelector((state) => state.declared[parameter]) ?? UNDECLARED;
   const dispatch = useDispatch();
 
-  // Min & Max values.
-  const [min, setMin] = useState(range[0]); // Actual values used by the mapping
-  const [max, setMax] = useState(range[1]);
-  const [formMin, setFormMin] = useState(range[0]); // Values to be shown when the user edits the form
-  const [formMax, setFormMax] = useState(range[1]);
+  const min = rangeOverride?.min ?? declaration.min ?? 0;
+  const max = rangeOverride?.max ?? declaration.max ?? 1;
 
-  // This function is one of the most imoprtant functions since it updates the parameters
+  // This function is one of the most important functions since it updates the parameters
   useEffect(() => {
     dispatch({
       type: "params/update",
       payload: {
         name: parameter,
-        value: normalizeValue(source, min, max),
+        value: normalize && min !== max ? normalizeValue(source, min, max) : source,
       },
     });
-  }, [source]);
+  }, [source, normalize, min, max]);
 
-  function updateRange(
-    value,
-    setFormValue,
-    limit,
-    comparator,
-    setLimit,
-    dispatch
-  ) {
-    const parsedValue = parseFloat(value);
-    if (isNaN(parsedValue) || parsedValue === limit) {
-      setFormValue(limit + (comparator === "min" ? 1 : -1));
-    } else {
-      setLimit(parsedValue);
-      dispatch({
-        type: "params/updateRange",
-        payload: {
-          name: parameter,
-          range: [min, max],
-        },
-      });
-    }
+  // The settings are kept for this session, and for the visual when its author changes them.
+  function setScaling(fields) {
+    dispatch({ type: "params/updateScaling", payload: { name: parameter, ...fields } });
+    if (custom) saveScaling(fields);
   }
 
-  function looseFocusMin() {
-    updateRange(formMin, setFormMin, max, "min", setMin, dispatch);
-  }
-
-  function looseFocusMax() {
-    updateRange(formMax, setFormMax, min, "max", setMax, dispatch);
-  }
-
-  const [disabled, setDisabled] = useState(false); // Defines if items are disabled (ex, when autoranging)
-  const [buffer, _setBuffer] = useState([false]); // Data buffer for autorange
+  const [autoRanging, setAutoRanging] = useState(false);
   const AUTO_SET_DELAY = 3000; // Delay for autoset in milliseconds
 
-  const bufferRef = useRef(buffer);
-  function setBuffer(val) {
-    bufferRef.current = val;
-    _setBuffer(val);
-  }
-
-  // Gets called once autorange starts
-  async function handleAutoSet() {
-    setBuffer([]);
-    setDisabled(true);
-
-    setTimeout(() => {
-      const bufferMin = Math.min(...bufferRef.current);
-      setMin(bufferMin);
-      setFormMin(bufferMin);
-
-      const bufferMax = Math.max(...bufferRef.current);
-      setMax(bufferMax);
-      setFormMax(bufferMax);
-
-      setBuffer([false]);
-      setDisabled(false);
-
-      dispatch({
-        type: "params/updateRange",
-        payload: {
-          name: parameter,
-          range: [bufferMin, bufferMax],
-        },
-      });
-    }, AUTO_SET_DELAY);
-  }
-
+  // The values seen while the range is being measured.
+  const bufferRef = useRef([]);
   useEffect(() => {
-    // Function that fills the buffer once you start the autorange
-    if (typeof buffer[0] !== "boolean") {
-      setBuffer([...buffer, source]);
-    }
+    if (autoRanging) bufferRef.current.push(source);
   }, [source]);
 
-  /// Functions to change the form value whenever a user modifies the field
-  const formMinChange = useCallback((e) => {
-    e.preventDefault();
-    setFormMin(e.target.value);
-  }, []);
-  const formMaxChange = useCallback((e) => {
-    e.preventDefault();
-    setFormMax(e.target.value);
-  }, []);
+  // Measures the range from what the stream sends for a few seconds
+  function handleAutoSet() {
+    bufferRef.current = [];
+    setAutoRanging(true);
 
-  const rangeToolTip = (
-    <Popover id="popover-basic" className="rounded-0">
-      <Popover.Header as="h5" className="rounded-0">
-        Range
-      </Popover.Header>
-      <Popover.Body>
-        <div className="input-group">
-          <div className="form-floating">
-            <input
-              type="text"
-              className="form-control"
-              autoComplete="off"
-              inputMode="decimal"
-              id="max"
-              value={formMin}
-              onBlur={looseFocusMin}
-              readOnly={disabled}
-              disabled={disabled}
-              onChange={formMinChange}
-            />
-            <label htmlFor="max">Min</label>
-          </div>
-          <div className="form-floating">
-            <input
-              type="text"
-              autoComplete="off"
-              className="form-control"
-              id="max"
-              value={formMax}
-              onBlur={looseFocusMax}
-              readOnly={disabled}
-              disabled={disabled}
-              onChange={formMaxChange}
-            />
-            <label htmlFor="max">Max</label>
-          </div>
-          <button
-            className="btn btn-primary"
-            onClick={handleAutoSet}
-            disabled={disabled}
-          >
-            Auto
-          </button>
-        </div>
-      </Popover.Body>
-    </Popover>
-  );
+    setTimeout(() => {
+      // A device that sent nothing has no range to measure.
+      if (bufferRef.current.length > 0) {
+        setScaling({
+          rangeOverride: {
+            min: round(Math.min(...bufferRef.current)),
+            max: round(Math.max(...bufferRef.current)),
+          },
+        });
+      }
+      setAutoRanging(false);
+    }, AUTO_SET_DELAY);
+  }
 
   return (
     <div className="d-flex">
@@ -276,16 +157,93 @@ export function DataAutoSlider({ dataMappings, parameter }) {
         <small>Value</small>
         <input type="text" value={Math.round(source * 1000) / 1000} readOnly />
       </label>
-      <OverlayTrigger
-        trigger="click"
-        placement="right"
-        rootClose={true}
-        overlay={rangeToolTip}
+      <PopupButton
+        end
+        buttonClass="btn btn-dark btn-60 square"
+        title="Range"
+        button={<span className="material-symbols-outlined">discover_tune</span>}
+        heading="Range"
+        subtitle="Rescale the data coming from your device"
       >
-        <button className="btn btn-dark btn-60 square" title="Range">
-          <span className="material-symbols-outlined">discover_tune</span>
-        </button>
-      </OverlayTrigger>
+        {() => (
+          <>
+            <label className={`popup-setting ${normalize ? "mb-3" : ""}`}>
+              <input
+                type="checkbox"
+                className="visually-hidden"
+                checked={normalize}
+                onChange={(e) => setScaling({ normalize: e.target.checked })}
+              />
+              <span className="check-square" />
+              <div>
+                <div className="fw-semibold">Normalize</div>
+                <div>Remaps the values from the range below to 0 to 1.</div>
+              </div>
+            </label>
+            {normalize && (
+              <RangeForm
+                min={min}
+                max={max}
+                autoRanging={autoRanging}
+                onRange={(range) => setScaling({ rangeOverride: range })}
+                onAuto={handleAutoSet}
+              />
+            )}
+          </>
+        )}
+      </PopupButton>
     </div>
+  );
+}
+
+// Min and max, kept as typed until the field is left, and only taken when they
+// make a range.
+function RangeForm({ min, max, autoRanging, onRange, onAuto }) {
+  const [form, setForm] = useState({ min, max });
+
+  // The range can change under the form, when it is measured.
+  useEffect(() => setForm({ min, max }), [min, max]);
+
+  function commit(field) {
+    const typed = parseFloat(form[field]);
+    const next = { min, max, [field]: typed };
+    if (Number.isNaN(typed) || next.min === next.max) {
+      setForm({ min, max });
+    } else {
+      onRange(next);
+    }
+  }
+
+  return (
+    <>
+      <div className="d-flex gap-2 mb-3">
+        {["min", "max"].map((field) => (
+          <div key={field} className="flex-grow-1">
+            <label className="form-label" htmlFor={`range-${field}`}>
+              {field === "min" ? "Min" : "Max"}
+            </label>
+            <input
+              type="text"
+              className="form-control"
+              id={`range-${field}`}
+              autoComplete="off"
+              inputMode="decimal"
+              value={form[field]}
+              disabled={autoRanging}
+              onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+              onBlur={() => commit(field)}
+            />
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="btn btn-outline-dark btn-48 w-100"
+        onClick={onAuto}
+        disabled={autoRanging}
+      >
+        {autoRanging ? "Measuring..." : "Set from the data"}
+      </button>
+    </>
   );
 }

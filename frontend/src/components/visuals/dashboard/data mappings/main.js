@@ -4,7 +4,13 @@ import { useSelector } from "react-redux";
 
 // The window with the data mappings. It stays mounted while another tab is
 // open, since its cards are what feed the streams into the parameters.
-export default function DataManagementWindow({ hidden, changeParameters, visInfo, custom }) {
+export default function DataManagementWindow({
+  hidden,
+  changeParameters,
+  changeDeclaration,
+  visInfo,
+  custom,
+}) {
   const parameters = useSelector((state) => state.params);
   const visInfoKeys = visInfo?.parameters?.map(({ name }) => name);
 
@@ -28,6 +34,7 @@ export default function DataManagementWindow({ hidden, changeParameters, visInfo
           visInfo={visInfo}
           custom={custom}
           changeParameters={changeParameters}
+          changeDeclaration={changeDeclaration}
         />
       </div>
     </div>

@@ -370,7 +370,7 @@ function FilePopup({
   return (
     <form
       ref={popupRef}
-      className={`extensions-popup file-popup ${className}`}
+      className={`extensions-popup popup-form ${className}`}
       onSubmit={submit}
       onKeyDown={(event) => event.key === "Escape" && onCancel()}
     >
