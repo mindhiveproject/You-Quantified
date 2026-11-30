@@ -7,11 +7,13 @@ import { profanity } from "@2toad/profanity";
 import {
   VISUAL_CARDS,
   DELETE_VISUAL,
-  NEW_VISUAL,
+  COPY_VISUAL,
 } from "../../../queries/visuals";
+import { LINK_DATA_SOURCES } from "../../../queries/dataSources";
 
 export function EditModalManager({
   visMetadata,
+  sources,
   setShowEdit,
   changeVisMetadata,
   isEditable,
@@ -19,46 +21,42 @@ export function EditModalManager({
 }) {
   const { currentUser } = useContext(UserContext);
   const navigate = useNavigate();
+  const [copyID, setCopyID] = useState();
 
-  const [createNewVisual, { data: copyData, error }] = useMutation(NEW_VISUAL, {
+  const [copyVisual] = useMutation(COPY_VISUAL, {
     refetchQueries: [VISUAL_CARDS, "VisualCards"],
   });
+  const [linkSources] = useMutation(LINK_DATA_SOURCES);
 
   async function createVisualCopy() {
-    const response = await fetch(visMetadata?.code?.url);
-    const codeBlob = await response.blob();
+    // The backend copies the code files, saved data sources, parameters and
+    // docs, the same as MindHive's "Copy & Edit".
+    const { data } = await copyVisual({ variables: { id: visMetadata.id } });
+    const id = data.copyVisual.id;
 
-    // Could also copy the documentation
-    // Add copy to the regular dashboard
-
-    const newData = {
-      title: visMetadata?.title + " (copy)",
-      description: visMetadata?.description,
-      parameters: visMetadata?.parameters,
-      author: {
-        connect: {
-          id: currentUser?.id,
+    // Sources a viewer linked for this session only aren't saved anywhere the
+    // backend can copy them from.
+    const sessionLinks = sources
+      .map((source, order) => ({ source, order }))
+      .filter(({ source }) => source.id.startsWith("session-"));
+    if (sessionLinks.length > 0) {
+      await linkSources({
+        variables: {
+          data: sessionLinks.map(({ source, order }) => ({
+            visual: { connect: { id } },
+            block: { connect: { id: source.block.id } },
+            label: source.label,
+            order,
+          })),
         },
-      },
-      code: {
-        upload: codeBlob,
-      },
-      docs: visMetadata?.docs,
-      extensions: visMetadata?.extensions,
-    };
-
-    if (visMetadata?.docsVisible && visMetadata?.privacy === "pulic") {
-      newData[docs] === visMetadata?.docs;
+      });
     }
-
-    await createNewVisual({
-      variables: { data: newData },
-    });
+    setCopyID(id);
   }
 
-  if (copyData) {
+  if (copyID) {
     setTimeout(() => {
-      navigate(`/visuals/${copyData?.createVisual?.id}`);
+      navigate(`/visuals/${copyID}`);
     }, 500);
     return <p>Redirecting you to the copy...</p>;
   }

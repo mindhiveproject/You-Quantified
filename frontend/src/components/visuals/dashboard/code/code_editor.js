@@ -20,14 +20,24 @@ function useCollabMonaco() {
   
 }*/
 
-export function CodeEditor({ setCode, isEditable }) {
+// Monaco has no GLSL mode.
+const MONACO_LANGUAGES = { glsl: "plaintext" };
+
+// "sketch.js" is the name "sketch" and the extension ".js".
+const stemOf = (name) => name.slice(0, name.lastIndexOf("."));
+const extensionOf = (name) => name.slice(name.lastIndexOf("."));
+
+// `text` is the file's Y.Text, or null when the room refused us and `content`
+// is shown read-only instead.
+export function CodeEditor({ text, content, language, isEditable }) {
+  const monacoLanguage = MONACO_LANGUAGES[language] ?? language;
   const settings = {
     minimap: {
       enabled: false,
     },
   };
 
-  if (!isEditable) {
+  if (!isEditable || !text) {
     settings["readOnly"] = true;
   } else {
     settings["readOnly"] = false;
@@ -88,13 +98,12 @@ export function CodeEditor({ setCode, isEditable }) {
       styleEl.textContent = rules;
     };
 
-    const yText = provider.document.getText("code");
 
     provider.awareness.on("update", updateRemoteCursorStyles);
     updateRemoteCursorStyles();
 
     bindingRef.current = new MonacoBinding(
-      yText,
+      text,
       editor.getModel(),
       new Set([editor]),
       provider.awareness,
@@ -108,20 +117,27 @@ export function CodeEditor({ setCode, isEditable }) {
     };
   };
 
+  if (!text) {
+    return (
+      <Editor theme="vs-dark" defaultLanguage={monacoLanguage} value={content} options={settings} />
+    );
+  }
+
   return (
     <Editor
       onMount={handleMount}
       theme="vs-dark"
-      defaultLanguage="javascript"
+      defaultLanguage={monacoLanguage}
       options={settings}
     />
   );
 }
 
 export default function CodePane({
-  setCode,
-  code,
   visName,
+  files,
+  fileText,
+  setters,
   isEditable,
   extensions,
   errors,
@@ -131,31 +147,146 @@ export default function CodePane({
   // This is the component that contains the code pane
   const [showExtensions, setShowExtensions] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
+  // The file popup, "add" or "rename", or null when it is closed.
+  const [filePopup, setFilePopup] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
 
   const extensionsRef = useRef(null);
   const errorsRef = useRef(null);
+  const filePopupRef = useRef(null);
 
   useOutsideAlerter(extensionsRef, setShowExtensions);
   useOutsideAlerter(errorsRef, setShowErrors);
+  useOutsideAlerter(filePopupRef, () => setFilePopup(null));
+
+  // The parameter declaration is edited from the Parameters tab, not here.
+  const tabs = files.filter(({ role }) => role !== "parameters");
+  const entryFile = files.find(({ role }) => role === "entry");
+  const selected = tabs.find(({ id }) => id === selectedId) ?? entryFile;
+  const isEntry = selected?.id === entryFile?.id;
+
+  async function addFile(name) {
+    setFilePopup(null);
+    const created = await setters.addFile(name);
+    setSelectedId(created.id);
+  }
+
+  function renameFile(name) {
+    setFilePopup(null);
+    setters.renameFile(selected.id, name);
+  }
+
+  function deleteFile() {
+    if (!confirm(`Are you sure you want to delete ${selected.name}?`)) return;
+    setSelectedId(null);
+    setters.removeFile(selected.id);
+  }
 
   return (
     <div className="h-100 d-flex flex-column">
-      <div className="menu-bar-code d-flex justify-content-between">
-        <h6 className="ms-2 p-2 pt-3 align-self-center">script.js</h6>
+      <div className="menu-bar-code d-flex justify-content-between align-items-center ps-3">
+        <div
+          className="d-flex align-items-center gap-3 position-relative"
+          style={{ minWidth: 0 }}
+        >
+          <span className="material-symbols-outlined">folder_code</span>
+          <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
+            <div className="code-tabs d-flex align-items-center gap-2" role="tablist">
+              {tabs.map((file) => (
+                <button
+                  key={file.id}
+                  role="tab"
+                  aria-selected={file.id === selected?.id}
+                  className={`code-tab ${file.id === selected?.id ? "active" : ""}`}
+                  onClick={() => setSelectedId(file.id)}
+                >
+                  {file.name}
+                </button>
+              ))}
+            </div>
+            {isEditable && (
+              <button
+                className="code-tab square"
+                title="New file"
+                aria-label="New file"
+                onClick={() => setFilePopup("add")}
+              >
+                <span className="material-symbols-outlined">add</span>
+              </button>
+            )}
+          </div>
+          {filePopup === "add" && (
+            <FilePopup
+              popupRef={filePopupRef}
+              className="left"
+              title="New File"
+              subtitle="Separate your code into multiple files"
+              extension=".js"
+              confirmLabel="Add"
+              icon="add"
+              onConfirm={addFile}
+              onCancel={() => setFilePopup(null)}
+            />
+          )}
+        </div>
         <div className="d-flex align-self-center position-relative">
+          {isEditable && (
+            <>
+              {/* A disabled button gets no hover, so its reason sits on the span. */}
+              <span
+                className="d-flex"
+                title={isEntry ? "The main sketch can't be deleted" : "Delete this file"}
+              >
+                <button
+                  className="btn btn-link small-bar-button-dark"
+                  aria-label={isEntry ? "The main sketch can't be deleted" : "Delete this file"}
+                  disabled={isEntry}
+                  onClick={deleteFile}
+                >
+                  <span className="material-symbols-outlined">delete</span>
+                </button>
+              </span>
+              <div className="position-relative">
+                <button
+                  className="btn btn-link small-bar-button-dark"
+                  title="Rename this file"
+                  aria-label="Rename this file"
+                  onClick={() => setFilePopup("rename")}
+                >
+                  <span className="material-symbols-outlined">edit_square</span>
+                </button>
+                {filePopup === "rename" && (
+                  <FilePopup
+                    popupRef={filePopupRef}
+                    title="Rename File"
+                    subtitle={`Choose a new name for ${selected.name}`}
+                    initialName={stemOf(selected.name)}
+                    extension={extensionOf(selected.name)}
+                    confirmLabel="Rename"
+                    icon="edit_square"
+                    onConfirm={renameFile}
+                    onCancel={() => setFilePopup(null)}
+                  />
+                )}
+              </div>
+            </>
+          )}
           <button
             className="btn btn-link small-bar-button-dark"
-            onClick={() => downloadCode(visName, code)}
+            title="Download this file"
+            aria-label="Download this file"
+            onClick={() => downloadCode(`${visName} ${selected.name}`, selected.content ?? "")}
           >
             <span className="material-symbols-outlined">download</span>
           </button>
           {isEditable && (
-            <div className="d-flex">
+            <div className="d-flex align-items-center">
+              <div className="tool-divider" />
               <button
                 className="btn btn-link small-bar-button-dark"
                 onClick={() => setShowExtensions(true)}
               >
-                <span className="material-symbols-outlined">extension</span>
+                <span className="material-symbols-outlined">deployed_code</span>
               </button>
               <button
                 className="btn btn-link small-bar-button-dark position-relative"
@@ -164,7 +295,7 @@ export default function CodePane({
                 <span
                   className={`material-symbols-outlined ${errors.some((e) => e?.type === "error") ? "text-danger" : ""}`}
                 >
-                  bug_report
+                  terminal
                 </span>
                 {errors.length > 0 && (
                   <span
@@ -198,9 +329,82 @@ export default function CodePane({
         </div>
       </div>
       <div className="h-100">
-        <CodeEditor code={code} setCode={setCode} isEditable={isEditable} />
+        {selected && (
+          // Keyed so a different file gets a fresh editor and binding.
+          <CodeEditor
+            key={selected.id}
+            text={fileText(selected.id)}
+            content={selected.content}
+            language={selected.language}
+            isEditable={isEditable}
+          />
+        )}
       </div>
     </div>
+  );
+}
+
+// Names a file, for adding one or renaming one: the dark popup the other
+// header buttons open, under the tabs.
+// The extension is fixed after the name, so people only type the name.
+function FilePopup({
+  popupRef,
+  className = "",
+  title,
+  subtitle,
+  initialName = "",
+  extension,
+  confirmLabel,
+  icon,
+  onConfirm,
+  onCancel,
+}) {
+  const [name, setName] = useState(initialName);
+  const typed = name.trim();
+
+  function submit(event) {
+    event.preventDefault();
+    onConfirm(typed + extension);
+  }
+
+  return (
+    <form
+      ref={popupRef}
+      className={`extensions-popup popup-form ${className}`}
+      onSubmit={submit}
+      onKeyDown={(event) => event.key === "Escape" && onCancel()}
+    >
+      <h4 className="mb-1">{title}</h4>
+      <p className="mb-4">{subtitle}</p>
+      <div className="input-group mb-4">
+        <input
+          type="text"
+          className="form-control"
+          placeholder="new_file"
+          aria-label="File name"
+          autoComplete="off"
+          spellCheck={false}
+          value={name}
+          // The extension is added for them, so a typed one would double up.
+          onChange={(event) => setName(event.target.value.replaceAll(".", ""))}
+          autoFocus
+        />
+        <span className="input-group-text">{extension}</span>
+      </div>
+      <div className="d-flex gap-2">
+        <button type="button" className="btn btn-outline-light btn-48 px-4" onClick={onCancel}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="btn btn-secondary border-dark btn-48 flex-grow-1 ps-3 pe-4"
+          disabled={!typed}
+        >
+          <span className="material-symbols-outlined">{icon}</span>
+          {confirmLabel}
+        </button>
+      </div>
+    </form>
   );
 }
 

@@ -4,6 +4,7 @@ import CodePane from "./code/code_editor";
 import DataManagementWindow from "./data mappings/main";
 import { VisualsWindow } from "./p5window/p5window";
 import DocsWindow from "./docs/main";
+import DataSourcesWindow from "./data sources/main";
 import SplitPane, {
   SplitPaneLeft,
   SplitPaneRight,
@@ -12,7 +13,8 @@ import SplitPane, {
 
 export function VisualScreen({
   visMetadata,
-  code,
+  files,
+  fileText,
   popupVisuals,
   currentScreen,
   isStopped,
@@ -22,6 +24,7 @@ export function VisualScreen({
   isDirty,
   isDirtyRef,
   awarenessUser,
+  linkedSources,
 }) {
   const [errors, setErrors] = useState([]);
   const visName = visMetadata?.title;
@@ -41,8 +44,9 @@ export function VisualScreen({
         {currentScreen.left === "code" && (
           <CodePane
             visName={visName}
-            setCode={setters.setCode}
-            code={code}
+            files={files}
+            fileText={fileText}
+            setters={setters}
             isEditable={isEditable}
             extensions={visMetadata?.extensions}
             setExtensions={setters.setExtensions}
@@ -65,19 +69,27 @@ export function VisualScreen({
             awarenessUser={awarenessUser}
           />
         )}
+        {currentScreen.left === "data" && (
+          <DataSourcesWindow
+            visMetadata={visMetadata}
+            linkedSources={linkedSources}
+            isEditable={isEditable}
+          />
+        )}
         <DataManagementWindow
           visInfo={visMetadata}
           custom={isEditable}
           changeParameters={setters.changeParameters}
-          showDashboard={showDashboard}
+          changeDeclaration={setters.changeDeclaration}
+          sources={linkedSources.sources}
+          hidden={currentScreen.left !== "dashboard"}
         />
       </SplitPaneLeft>
       <Divider />
       <SplitPaneRight>
         <VisualsWindow
-          code={code}
+          files={files}
           setErrors={setErrors}
-          visMetadata={visMetadata}
           popupVisuals={popupVisuals}
           setPopupVisuals={setters.setPopupVisuals}
           extensions={visMetadata?.extensions}

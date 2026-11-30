@@ -24,11 +24,15 @@ export const getDataStreamKeys = createSelector(
   }
 );
 
+// What the sketch reads: each parameter's value, or its declared default until
+// something moves it. A parameter with neither is left out, so the sketch keeps
+// the default it declared itself.
 export const selectParamValues = createSelector(
-  [(state) => state.params],
-  (data) => {
-    return Object.keys(data).reduce((acc, obj) => {
-      acc[obj] = data[obj].value;
+  [(state) => state.params, (state) => state.declared],
+  (params, declared) => {
+    return Object.keys(params).reduce((acc, name) => {
+      const value = params[name].value ?? declared[name]?.default;
+      if (value !== undefined) acc[name] = value;
       return acc;
     }, {});
   }

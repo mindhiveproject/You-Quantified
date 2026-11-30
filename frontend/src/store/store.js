@@ -1,26 +1,30 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { fromSaved } from "../devices/mappings";
 
 const initialState = {
   params: {},
+  // What the sketch declared for each parameter: its type and default.
+  declared: {},
   dataStream: {},
   deviceMeta: {},
-  update: { type: "none" },
 };
 
 
-function initialParamState(name) {
+// `value` is only set once something moves it (a knob, a stream); until then
+// the parameter is at its declared default. The mapping, `normalize` and
+// `rangeOverride` start as the visual saved them; a mapping chosen in this
+// session by someone who can't save one is remembered for the session.
+function initialParamState({ name, mapping: saved, normalize = false, rangeOverride = null }) {
+  let mapping = fromSaved(saved);
   const stored = sessionStorage.getItem(`mapping_${name}`);
-  let mapping = "Manual";
-  let hasUserSelected = false;
-  if (stored) {
+  if (mapping === "Manual" && stored) {
     try {
       mapping = JSON.parse(stored);
-      hasUserSelected = true;
     } catch (e) {
       // invalid data, ignore
     }
   }
-  return { value: 0, mapping, range: [0, 1], hasUserSelected };
+  return { value: undefined, mapping, normalize, rangeOverride };
 }
 
 // React Redux Store to manage the data that moves throghout the entire app
@@ -50,11 +54,25 @@ function rootReducer(state = initialState, action) {
 
       return {
         ...state,
-        params: names.reduce((acc, name) => {
-          acc[name] = state.params[name] ?? initialParamState(name);
+        params: action.payload.reduce((acc, entry) => {
+          acc[entry.name] = state.params[entry.name] ?? initialParamState(entry);
           return acc;
         }, {}),
       };
+    }
+
+    case "params/declare": {
+      const params = { ...state.params };
+      for (const [name, { type }] of Object.entries(action.payload)) {
+        if (!(name in params)) continue;
+        // A new default replaces a value set by hand, and only a number can be fed by a stream.
+        if (type !== "number") {
+          params[name] = { ...params[name], mapping: "Manual", value: undefined };
+        } else if (params[name].mapping === "Manual") {
+          params[name] = { ...params[name], value: undefined };
+        }
+      }
+      return { ...state, declared: { ...state.declared, ...action.payload }, params };
     }
 
     case "params/updateMappings": {
@@ -76,23 +94,20 @@ function rootReducer(state = initialState, action) {
           [paramName]: {
             ...state.params[paramName],
             mapping: newMapping,
-            ...(userSelected ? { hasUserSelected: true } : {}),
+            // Back to manual, the parameter is at its default again.
+            ...(newMapping === "Manual" ? { value: undefined } : {}),
           },
         },
       };
     }
 
-    case "params/updateRange":
+    case "params/updateScaling": {
+      const { name, ...fields } = action.payload;
       return {
         ...state,
-        params: {
-          ...state.params,
-          [action.payload.name]: {
-            ...state.params[action.payload.name],
-            range: action.payload.range,
-          },
-        },
+        params: { ...state.params, [name]: { ...state.params[name], ...fields } },
       };
+    }
 
     case "devices/create":
       // Logic to handle creation of a new device
@@ -107,6 +122,12 @@ function rootReducer(state = initialState, action) {
           [action.payload.id]: {},
         },
       };
+
+    case "devices/remove": {
+      const { [action.payload.id]: _meta, ...deviceMeta } = state.deviceMeta;
+      const { [action.payload.id]: _data, ...dataStream } = state.dataStream;
+      return { ...state, deviceMeta, dataStream };
+    }
 
     case "devices/updateMetadata":
       // This logic is especially useful in a device that may disconnect like the emotiv
@@ -128,7 +149,6 @@ function rootReducer(state = initialState, action) {
 
       return {
         ...state,
-        update: { type: "stream", device: action.payload.id, modality: action.payload?.modality || 'device' },
         dataStream: {
           ...state.dataStream,
           [action.payload.id]: {

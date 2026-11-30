@@ -1,33 +1,43 @@
-import React, { useState, useEffect, useRef } from "react";
-import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import Popover from "react-bootstrap/Popover";
-import { useOutsideAlerter } from "../../../../utility/outsideClickDetection";
+import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import PopupButton from "../popup";
 import { DataManualSlider, DataAutoSlider } from "./sliders";
 import { ParameterDropDown } from "./dropdown_menu";
-import { selectDataMappings, getDataStreamKeys } from "../../utility/selectors";
-import { validateCommaSeparatedList } from "../../menu/new";
+import { selectDataMappings } from "../../utility/selectors";
+import { toSaved } from "../../../../devices/mappings";
 
 // Fix the problem where data doesn't get auto mapped when you enter
 // Change the buffer length in the auto slider
 
-function ParameterManager({ parameter, dataMappings }) {
+function ParameterManager({ parameter, dataMappings, custom, changeDeclaration, saveScaling }) {
   // Manages if parameters are managed manually or automatically
   const manual = dataMappings[parameter.name] === "Manual";
 
   return (
     <div key={parameter.name}>
       {manual ? (
-        <DataManualSlider parameter={parameter.name} />
+        <DataManualSlider
+          parameter={parameter.name}
+          custom={custom}
+          changeDeclaration={changeDeclaration}
+        />
       ) : (
         <DataAutoSlider
           parameter={parameter.name}
           dataMappings={dataMappings}
+          custom={custom}
+          saveScaling={saveScaling}
         />
       )}
     </div>
   );
 }
+
+const STATUS_TEXT = {
+  streaming: "Streaming",
+  disconnected: "Not connected",
+  unmapped: "Not mapped",
+};
 
 function DataCard({
   visParameter,
@@ -36,12 +46,28 @@ function DataCard({
   deleteParameter,
   visInfo,
   updateParameter,
+  changeDeclaration,
+  sources,
 }) {
   // Represents an individual parameter
 
   const dispatch = useDispatch();
 
-  const [showEditOverlay, setShowEditOverlay] = useState(false);
+  const mapping = dataMappings[visParameter.name];
+  const isMapped = mapping !== "Manual";
+  // Only a number takes the values of a stream.
+  const isNumber = useSelector(
+    (state) => (state.declared[visParameter.name]?.type ?? "number") === "number",
+  );
+  // A device that dropped keeps its last values in the stream, so its
+  // connection has to be checked too.
+  const isStreaming = useSelector(
+    (state) =>
+      isMapped &&
+      state.deviceMeta[mapping[0]]?.connected &&
+      state.dataStream?.[mapping[0]]?.[mapping[1]] !== undefined,
+  );
+  const status = !isMapped ? "unmapped" : isStreaming ? "streaming" : "disconnected";
 
   function changeSource(sourceName, paramName, userSelected = false) {
     dispatch({
@@ -52,180 +78,133 @@ function DataCard({
         userSelected,
       },
     });
+    // A linked source's stream is saved with the visual.
+    if (userSelected && custom) {
+      updateParameter(visParameter, { mapping: toSaved(sourceName, sources) });
+    }
   }
 
-  const editToolTip = (
-    <Popover id="popover-basic" className="rounded-0 custom-popover-width w-25">
-      <Popover.Header as="h5" className="rounded-0">
-        Edit parameter
-      </Popover.Header>
-      <Popover.Body>
-        <EditParameterModal
-          oldInfo={visParameter}
-          visInfo={visInfo}
-          updateParameter={updateParameter}
-          deleteParameter={deleteParameter}
-          setShowEditOverlay={setShowEditOverlay}
-        />
-      </Popover.Body>
-    </Popover>
-  );
-
   return (
-    <div className="list-group-item" key={visParameter.name}>
-      <div className="d-flex align-items-center justify-content-between">
-        <div className="d-flex align-items-center">
+    <div className={`mapping-card ${status}`}>
+      <div className="d-flex align-items-center gap-2 text-truncate">
+        {isStreaming ? (
+          <span className="material-symbols-outlined">graphic_eq</span>
+        ) : (
+          <span className="svg-icon icon-eq-inactive" />
+        )}
+        <div className="text-truncate">
+          <small>{STATUS_TEXT[status]}</small>
           {custom ? (
-            <OverlayTrigger
-              trigger="click"
-              placement="right"
-              rootClose={true}
-              overlay={editToolTip}
-              show={showEditOverlay}
-              onToggle={(nextShow) => setShowEditOverlay(nextShow)}
+            <PopupButton
+              buttonClass="name"
+              title="Edit parameter"
+              button={visParameter.name}
+              heading="Edit Parameter"
+              subtitle={`Rename or delete ${visParameter.name}`}
             >
-              <button className="btn btn-outline-dark m-0 ps-2">
-                <span className="material-symbols-outlined inline-icon me-1">
-                  edit
-                </span>
-                <span>{visParameter.name}</span>
-              </button>
-            </OverlayTrigger>
-          ):(
-            <span>{visParameter.name}</span>
+              {(close) => (
+                <NameForm
+                  visInfo={visInfo}
+                  initialName={visParameter.name}
+                  confirmLabel="Save"
+                  icon="check"
+                  onConfirm={(name) => {
+                    updateParameter(visParameter, { name });
+                    close();
+                  }}
+                  onDelete={
+                    visInfo.parameters.length > 1
+                      ? () => deleteParameter(visParameter.name)
+                      : undefined
+                  }
+                />
+              )}
+            </PopupButton>
+          ) : (
+            <span className="name">{visParameter.name}</span>
           )}
         </div>
-        <div className="d-flex align-items-center me-n2">
-          <div className="me-1">
-            <ParameterDropDown
-              changeSource={changeSource}
-              parameter={visParameter}
-              dataMappings={dataMappings}
-            />
-          </div>
-          <ParameterManager
+      </div>
+      <div className="d-flex flex-shrink-0">
+        {isNumber && (
+          <ParameterDropDown
+            changeSource={changeSource}
             parameter={visParameter}
             dataMappings={dataMappings}
+            sources={sources}
           />
-        </div>
+        )}
+        <ParameterManager
+          parameter={visParameter}
+          dataMappings={dataMappings}
+          custom={custom}
+          changeDeclaration={changeDeclaration}
+          saveScaling={(fields) => updateParameter(visParameter, fields)}
+        />
       </div>
     </div>
   );
 }
 
-function EditParameterModal({
-  oldInfo,
-  visInfo,
-  updateParameter,
-  deleteParameter,
-  setShowEditOverlay,
-}) {
+// Names a parameter, for adding one or renaming one. Deleting is offered
+// where there is something to delete.
+function NameForm({ visInfo, initialName = "", confirmLabel, icon, onConfirm, onDelete }) {
+  const [name, setName] = useState(initialName);
+  const valid = name === initialName || checkNameValidity(visInfo, name);
 
-  const [newName, setNewName] = useState(oldInfo.name);
-  const [newNameError, setNewNameError] = useState(false);
-  const [newSuggested, setNewSuggested] = useState((oldInfo?.suggested || [] ).join(","));
-  const [newSuggestedError, setNewSuggestedError] = useState(false);
-
-  const isDeletable = visInfo.parameters.length > 1;
-
-  function validateNewName(e) {
-    const val = e.target.value;
-    const isValid = checkNameValidity(visInfo, val);
-    if (isValid) {
-      setNewName(e.target.value);
-      setNewNameError("");
-    } else {
-      setNewNameError("Invalid length!");
-    }
+  function submit(event) {
+    event.preventDefault();
+    if (name !== initialName && valid) onConfirm(name);
   }
-
-  function validateSuggested(e) {
-    const isValid = validateCommaSeparatedList(e.target.value);
-    // Make suggested a list instead of just a string
-    if (isValid) {
-      setNewSuggested(e.target.value);
-      setNewSuggestedError("");
-    } else {
-      setNewSuggestedError("Invalid list!");
-    }
-  }
-
-  function submitChanges(e) {
-    e.preventDefault();
-    if (newNameError || newSuggestedError) return;
-    updateParameter(oldInfo, { name: newName, suggested: newSuggested.split(/,\s*|,/) });
-    setShowEditOverlay(false);
-  }
-
 
   return (
-    <div>
-      <form onSubmit={submitChanges}>
-        <div className="mb-3">
-          <label htmlFor="name">Name</label>
-          <input
-            className={`form-control ${newNameError ? "is-invalid" : ""}`}
-            type="text"
-            autoComplete="off"
-            placeholder="Name"
-            id="name"
-            defaultValue={oldInfo.name}
-            onChange={validateNewName}
-          ></input>
-        </div>
-        <div className="mb-4">
-          <label htmlFor="suggested">Suggested mappings</label>
-          <input
-            className={`form-control ${newSuggestedError ? "is-invalid" : ""}`}
-            type="text"
-            autoComplete="off"
-            placeholder="i.e. Alpha, Beta, eye_blink_left, ..."
-            id="suggested"
-            defaultValue={(oldInfo?.suggested || [] ).join(",")}
-            onChange={validateSuggested}
-          ></input>
-        </div>
-        <div className="d-flex justify-content-between">
+    <form onSubmit={submit}>
+      <input
+        type="text"
+        className={`form-control ${valid ? "" : "is-invalid"}`}
+        placeholder="Name"
+        aria-label="Name"
+        autoComplete="off"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        autoFocus
+      />
+      <div className="invalid-feedback">
+        Names are unique, up to 20 characters, and don't use - # / ( ) =
+      </div>
+      <div className="d-flex gap-2 mt-4">
+        {onDelete && (
           <button
-            className="btn btn-outline-danger"
-            disabled={!isDeletable}
-            onClick={() => deleteParameter(oldInfo.name)}
             type="button"
+            className="btn btn-outline-dark btn-48 px-4"
+            onClick={onDelete}
           >
             Delete
           </button>
-          <button className="btn btn-primary" type="submit">
-            Save
-          </button>
-        </div>
-      </form>
-    </div>
+        )}
+        <button
+          type="submit"
+          className="btn btn-secondary border-dark btn-48 flex-grow-1 ps-3 pe-4"
+          disabled={!valid || name === initialName}
+        >
+          <span className="material-symbols-outlined">{icon}</span>
+          {confirmLabel}
+        </button>
+      </div>
+    </form>
   );
 }
 
-export default function DataManagement({ changeParameters, visInfo, custom }) {
-  // Contains the entire accordion with all vis properties based on the current visInfo
-
-  const [newParamName, setNewParamName] = useState("");
-  const [valid, setValid] = useState(true);
-  const [show, setShow] = useState(false);
-
-  const overlayRef = useRef(null);
+export default function DataManagement({
+  changeParameters,
+  changeDeclaration,
+  sources,
+  visInfo,
+  custom,
+}) {
+  // Contains every parameter's card, based on the current visInfo
 
   const dataMappings = useSelector(selectDataMappings);
-
-
-  const dataCards = visInfo?.parameters?.map((parameter) => (
-    <DataCard
-      visParameter={parameter}
-      key={parameter.name}
-      dataMappings={dataMappings}
-      deleteParameter={deleteParameter}
-      visInfo={visInfo}
-      custom={custom}
-      updateParameter={updateParameter}
-    />
-  ));
 
   function deleteParameter(paramName) {
     // Retrieve data from local storage and assign it to a new object
@@ -250,87 +229,52 @@ export default function DataManagement({ changeParameters, visInfo, custom }) {
     changeParameters(newMeta.parameters);
   }
 
-  function newParameter() {
-    const isParamValid = checkNameValidity(visInfo, newParamName);
-
-    setValid(isParamValid);
-    if (!isParamValid) return;
-
-    changeParameters([
-      ...visInfo.parameters,
-      { name: newParamName, suggested: [] },
-    ]);
-    setShow(false);
-  }
-
-  useOutsideAlerter(overlayRef, setShow);
-
   if (Object.keys(dataMappings).length === 0) return <div>Loading...</div>;
 
-  const newParamToolTip = (
-    <Popover id="popover-basic" className="rounded-0">
-      <Popover.Header as="h5" className="rounded-0">
-        Create a new parameter
-      </Popover.Header>
-      <Popover.Body>
-        <div className="input-group" ref={overlayRef}>
-          <form className="form-floating" autoComplete="off">
-            <input
-              type="text"
-              className={`form-control ${valid ? "" : "is-invalid"}`}
-              autoComplete="off"
-              id="max"
-              value={newParamName}
-              onChange={(e) => {
-                e.preventDefault();
-                setNewParamName(e.target.value);
-                setValid(checkNameValidity(visInfo, e.target.value));
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  newParameter();
-                }
-              }}
-            />
-            <label htmlFor="max">Name</label>
-          </form>
-          <button
-            className="btn btn-primary"
-            onClick={newParameter}
-            disabled={!valid}
-          >
-            Create
-          </button>
-        </div>
-      </Popover.Body>
-    </Popover>
-  );
-
   return (
-    <div className="mb-5">
-      <div className="list-group rounded-0">{dataCards}</div>
-      {custom ? (
-        <div className="d-flex justify-content-center text-center">
-          <OverlayTrigger
-            trigger="click"
-            placement="top"
-            rootClose
-            overlay={newParamToolTip}
-            show={show}
-          >
-            <button
-              className="btn btn-link"
-              type="button"
-              aria-expanded="false"
-              onClick={() => setShow(!show)}
-            >
-              <i className="bi bi-plus-circle h5"></i>
-            </button>
-          </OverlayTrigger>
-        </div>
-      ) : null}
+    <div className="d-flex flex-column gap-2 mb-5">
+      {visInfo?.parameters?.map((parameter) => (
+        <DataCard
+          visParameter={parameter}
+          key={parameter.name}
+          dataMappings={dataMappings}
+          deleteParameter={deleteParameter}
+          visInfo={visInfo}
+          custom={custom}
+          updateParameter={updateParameter}
+          changeDeclaration={changeDeclaration}
+          sources={sources}
+        />
+      ))}
     </div>
+  );
+}
+
+export function NewParameterButton({ visInfo, changeParameters }) {
+  return (
+    <PopupButton
+      buttonClass="btn btn-outline-dark btn-48"
+      button={
+        <>
+          <span className="material-symbols-outlined">add</span>
+          Add a new parameter
+        </>
+      }
+      heading="New Parameter"
+      subtitle="Add a value your sketch can read"
+    >
+      {(close) => (
+        <NameForm
+          visInfo={visInfo}
+          confirmLabel="Add"
+          icon="add"
+          onConfirm={(name) => {
+            changeParameters([...visInfo.parameters, { name }]);
+            close();
+          }}
+        />
+      )}
+    </PopupButton>
   );
 }
 

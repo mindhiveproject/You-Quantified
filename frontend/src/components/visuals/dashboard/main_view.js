@@ -4,20 +4,25 @@ import React, {
   useEffect,
   useRef,
   useCallback,
+  useMemo,
 } from "react";
 import { useFullScreenHandle } from "react-full-screen";
 import { VisTopBar } from "./top_bar";
 import { VisualScreen } from "./visual_screen";
+import { SideNav } from "./side_nav";
 import { UserContext } from "../../../App";
 import { useDispatch } from "react-redux";
 import { useMutation } from "@apollo/client/react";
-import { CHANGE_VISUAL } from "../../../queries/visuals";
 import {
-  HocuspocusRoom,
+  CHANGE_VISUAL,
+  CREATE_VISUAL_CODE_FILE,
+  RENAME_VISUAL_CODE_FILE,
+  DELETE_VISUAL_CODE_FILE,
+} from "../../../queries/visuals";
+import {
   useHocuspocusProvider,
   useHocuspocusEvent,
 } from "@hocuspocus/provider-react";
-import { fetchCode } from "../utility/fetch_code";
 import {
   prosemirrorJSONToYXmlFragment,
   yXmlFragmentToProseMirrorRootNode,
@@ -25,14 +30,28 @@ import {
 import { extensions } from "./docs/main";
 import { getSchema } from "@tiptap/core";
 import { userColor } from "../../../utility/user_colors";
-
+import { deviceRuntime } from "../../../devices/runtime";
+import { useLinkedSources } from "./data sources/useLinkedSources";
+import { replaceText, syncDeclaration } from "../sketch/declaration";
+import { updateParameter } from "../sketch/parametersFile";
 
 const SAVE_DEBOUNCE_MS = 5000;
+
+// What a file added here is, by its extension. Anything else is treated as
+// JavaScript; the runtime hands the other languages to the sketch as strings.
+const LANGUAGES = {
+  js: "javascript",
+  frag: "glsl",
+  vert: "glsl",
+  glsl: "glsl",
+  css: "css",
+  html: "html",
+};
 
 const docsToJSON = (fragment) =>
   yXmlFragmentToProseMirrorRootNode(fragment, getSchema(extensions)).toJSON();
 
-export default function MainView({ visID, queryData }) {
+export default function MainView({ visID, queryData, refetch }) {
 
   const { currentUser } = useContext(UserContext);
   const [currentScreen, setCurrentScreen] = useState({
@@ -50,8 +69,12 @@ export default function MainView({ visID, queryData }) {
     isOwner ||
     queryData?.collaborators?.some(({ id }) => id == currentUser?.id);
 
+  const linkedSources = useLinkedSources(visID, isEditable);
+
+  // The devices belong to this project: leaving it disconnects them.
+  useEffect(() => () => deviceRuntime.closeProject(), []);
+
   const [visMetadata, _setVisMetadata] = useState(queryData);
-  const [code, setCode] = useState("");
   const saveTimeout = useRef(null);
 
   const dispatch = useDispatch();
@@ -59,13 +82,111 @@ export default function MainView({ visID, queryData }) {
     variables: { where: { id: visID } },
   });
 
+  // ── Code files ─────────────────────────────────────────────────────────────
+  //
+  // The visual's code is MindHive's: VisualCodeFile rows (parameters.js, which
+  // declares the parameters, and the sketch.js entry), each edited live as a
+  // Y.Text named `file:<id>` in this room. The collab server seeds the texts
+  // from the rows and writes them back on store, and migrates a YQ-era visual
+  // the first time its room loads (keystone/collab/visualFiles.js) — so
+  // nothing here saves code.
+
+  // "connecting", "synced", or "offline" when the room refused us.
+  const [room, setRoom] = useState(provider.isSynced ? "synced" : "connecting");
+  const [files, setFiles] = useState([]);
+
+  const fileRows = useMemo(
+    () => [...(queryData?.codeFiles || [])].sort((a, b) => a.order - b.order),
+    [queryData?.codeFiles]
+  );
+
+  const fileText = useCallback(
+    (fileId) => provider.document.getText(`file:${fileId}`),
+    [provider]
+  );
+
+  useEffect(() => {
+    if (room === "offline") {
+      setFiles(fileRows);
+      return undefined;
+    }
+    if (room !== "synced") return undefined;
+    // A YQ-era visual is given its files as its room loads, after the query ran.
+    if (fileRows.length === 0) {
+      refetch();
+      return undefined;
+    }
+    const texts = fileRows.map((row) => fileText(row.id));
+    const read = () =>
+      setFiles(fileRows.map((row, i) => ({ ...row, content: texts[i].toString() })));
+    read();
+    texts.forEach((text) => text.observe(read));
+    return () => texts.forEach((text) => text.unobserve(read));
+  }, [room, fileRows, fileText, refetch]);
+
+  const [createCodeFile] = useMutation(CREATE_VISUAL_CODE_FILE);
+  const [renameCodeFile] = useMutation(RENAME_VISUAL_CODE_FILE);
+  const [deleteCodeFile] = useMutation(DELETE_VISUAL_CODE_FILE);
+
+  // Everything added here is a module: the sketch and the parameter declaration
+  // are the roles the runtime and the Parameters tab look for, one of each.
+  // Resolves with the new row so the editor can select it.
+  async function addFile(name) {
+    const extension = name.split(".").pop().toLowerCase();
+    const order = Math.max(0, ...files.map((file) => file.order)) + 1;
+    const { data } = await createCodeFile({
+      variables: {
+        data: {
+          visual: { connect: { id: visID } },
+          name,
+          language: LANGUAGES[extension] || "javascript",
+          role: "module",
+          order,
+          content: "",
+        },
+      },
+    });
+    await refetch();
+    return data.createVisualCodeFile;
+  }
+
+  function renameFile(fileId, name) {
+    renameCodeFile({ variables: { id: fileId, name } });
+  }
+
+  async function removeFile(fileId) {
+    await deleteCodeFile({ variables: { id: fileId } });
+    refetch();
+  }
+
   function setDocsVisibility(input) {
     changeVisMetadata({ variables: { data: { docsVisible: input } } });
   }
 
   function changeParameters(input) {
+    // MindHive's Parameters tab and the sketch read the declaration, so it
+    // follows every change to the list.
+    const declaration = files.find(({ role }) => role === "parameters");
+    if (declaration) {
+      replaceText(
+        fileText(declaration.id),
+        syncDeclaration(declaration.content, visMetadata.parameters, input)
+      );
+    }
     _setVisMetadata({ ...visMetadata, parameters: input });
     changeVisMetadata({ variables: { data: { parameters: input } } });
+  }
+
+  // Changes fields of one parameter's declaration in the sketch's code: its
+  // type, its default. Read from the text itself, so edits made a moment apart
+  // never undo each other. An entry that isn't a plain object literal (a
+  // computed one) can't be edited safely and is left alone.
+  function changeDeclaration(name, patch) {
+    const declaration = files.find(({ role }) => role === "parameters");
+    if (!declaration) return;
+    const text = fileText(declaration.id);
+    const next = updateParameter(text.toString(), name, patch);
+    if (next !== null) replaceText(text, next);
   }
 
   function setExtensions(input) {
@@ -73,46 +194,36 @@ export default function MainView({ visID, queryData }) {
     changeVisMetadata({ variables: { data: { extensions: input } } });
   }
 
-  const seedDocument = useCallback(async () => {
-    if (visMetadata?.yjsState) return;
+  // ── Docs ───────────────────────────────────────────────────────────────────
 
-    // Initial seeding:
-    const ydoc = provider.document;
-    const ycode = ydoc.getText("code");
-
-    if (ycode.length === 0) {
-      console.log("Seeding code from the backend");
-      const response = await fetchCode(visMetadata?.code?.url);
-      ycode.insert(0, response);
-    }
-
-    const ytiptap = ydoc.getXmlFragment("docs");
-    if (ytiptap.length === 0) {
-      if (visMetadata?.docs) {
-        console.log("Seeding docs from the backend");
-        prosemirrorJSONToYXmlFragment(
-          getSchema(extensions),
-          visMetadata?.docs,
-          ytiptap,
-        );
-      }
+  const seedDocs = useCallback(() => {
+    const ytiptap = provider.document.getXmlFragment("docs");
+    if (ytiptap.length === 0 && visMetadata?.docs) {
+      console.log("Seeding docs from the backend");
+      prosemirrorJSONToYXmlFragment(
+        getSchema(extensions),
+        visMetadata?.docs,
+        ytiptap,
+      );
     }
   }, [provider, visMetadata]);
 
   useHocuspocusEvent("synced", ({ state }) => {
     console.log("Websocket synced", state);
-    seedDocument();
+    setRoom("synced");
+    seedDocs();
   });
 
   useHocuspocusEvent("authenticationFailed", ({ reason }) => {
     console.warn("Collaboration unavailable — read-only fallback:", reason);
     provider.configuration.websocketProvider.disconnect();
-    seedDocument();
+    setRoom("offline");
+    seedDocs();
   });
 
   useEffect(() => {
-    if (provider?.isSynced) seedDocument();
-  }, [provider, seedDocument]);
+    if (provider?.isSynced) seedDocs();
+  }, [provider, seedDocs]);
 
   useEffect(() => {
     _setVisMetadata(queryData);
@@ -125,42 +236,26 @@ export default function MainView({ visID, queryData }) {
     }
   }, [dispatch, visMetadata?.parameters]);
 
-  function backupToFields() {
-    const ydoc = provider.document;
-    const code = ydoc.getText("code").toString();
-
+  function backupDocs() {
     changeVisMetadata({
       variables: {
-        data: {
-          code: { upload: new Blob([code], { type: "text/plain" }) },
-          docs: docsToJSON(ydoc.getXmlFragment("docs")),
-        },
+        data: { docs: docsToJSON(provider.document.getXmlFragment("docs")) },
       },
     });
   }
 
   useEffect(() => {
-    const ycode = provider.document.getText("code");
     const ydocs = provider.document.getXmlFragment("docs");
 
-    function scheduleBackup(transaction) {
+    function scheduleBackup(_events, transaction) {
       if (!isEditable || !transaction.local) return;
       clearTimeout(saveTimeout.current);
-      saveTimeout.current = setTimeout(backupToFields, SAVE_DEBOUNCE_MS);
+      saveTimeout.current = setTimeout(backupDocs, SAVE_DEBOUNCE_MS);
     }
 
-    const onCode = (_event, transaction) => {
-      setCode(ycode.toString());
-      scheduleBackup(transaction);
-    };
-    const onDocs = (_events, transaction) => scheduleBackup(transaction);
-
-    ycode.observe(onCode);
-    ydocs.observeDeep(onDocs);
-
+    ydocs.observeDeep(scheduleBackup);
     return () => {
-      ycode.unobserve(onCode);
-      ydocs.unobserveDeep(onDocs);
+      ydocs.unobserveDeep(scheduleBackup);
       clearTimeout(saveTimeout.current);
     };
   }, [provider, isEditable]);
@@ -175,8 +270,11 @@ export default function MainView({ visID, queryData }) {
   }, [provider, currentUser?.id, currentUser?.username]);
 
   const setters = {
-    setCode,
+    addFile,
+    renameFile,
+    removeFile,
     changeParameters,
+    changeDeclaration,
     setDocsVisibility,
     setExtensions,
     setPopupVisuals,
@@ -194,10 +292,9 @@ export default function MainView({ visID, queryData }) {
     <div className="h-100">
       <VisTopBar
         visMetadata={visMetadata}
+        sources={linkedSources.sources}
         isEditable={isEditable}
         isOwner={isOwner}
-        currentScreen={currentScreen}
-        setCurrentScreen={setCurrentScreen}
         popupVisuals={popupVisuals}
         setPopupVisuals={setPopupVisuals}
         fullScreenHandle={fullScreenHandle}
@@ -206,16 +303,25 @@ export default function MainView({ visID, queryData }) {
         isStopped={isStopped}
         setIsStopped={setIsStopped}
       />
-      <VisualScreen
-        isEditable={isEditable}
-        visMetadata={visMetadata}
-        code={code}
-        isStopped={isStopped}
-        popupVisuals={popupVisuals}
-        currentScreen={currentScreen}
-        fullScreenHandle={fullScreenHandle}
-        setters={setters}
-      />
+      <div className="editor-main">
+        <SideNav
+          currentScreen={currentScreen}
+          setCurrentScreen={setCurrentScreen}
+          isDocsVisible={visMetadata?.docsVisible || isEditable}
+        />
+        <VisualScreen
+          isEditable={isEditable}
+          visMetadata={visMetadata}
+          files={files}
+          fileText={(fileId) => (room === "synced" ? fileText(fileId) : null)}
+          isStopped={isStopped}
+          popupVisuals={popupVisuals}
+          currentScreen={currentScreen}
+          fullScreenHandle={fullScreenHandle}
+          setters={setters}
+          linkedSources={linkedSources}
+        />
+      </div>
     </div>
   );
 }

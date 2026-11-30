@@ -1,14 +1,12 @@
-import { useState, useRef, useContext, useEffect } from "react";
-import { useOutsideAlerter } from "../../../utility/outsideClickDetection";
-import { useSearchParams } from "react-router-dom";
+import { useState, useContext } from "react";
 import { UserContext } from "../../../App";
+import { Modal } from "../../modal";
 import { EditModalManager } from "./edit";
 import { ShareMenu } from "./share";
 
 export function VisTopBar({
   visMetadata,
-  currentScreen,
-  setCurrentScreen,
+  sources,
   popupVisuals,
   setPopupVisuals,
   fullScreenHandle,
@@ -20,104 +18,28 @@ export function VisTopBar({
   setIsStopped,
 }) {
   const [showEdit, setShowEdit] = useState(false);
-  const editPopupRef = useRef(null);
-  const sharePopupRef = useRef(null);
   const [showShare, setShowShare] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
   const [currentPrivacy, setCurrentPrivacy] = useState(visMetadata?.privacy);
-
-  const viewParam = searchParams.get("dashboard");
-
-  useOutsideAlerter(editPopupRef, setShowEdit);
-  useOutsideAlerter(sharePopupRef, setShowShare);
-
-  const isDocsVisible = visMetadata?.docsVisible || isEditable;
-
-  function changeScreen(input) {
-    let newScreen = input;
-    if (input === currentScreen.left) {
-      newScreen = "none";
-    }
-    setCurrentScreen({
-      ...currentScreen,
-      left: newScreen,
-    });
-  }
 
   return (
     <div className="vis-bar">
-      <div className="d-flex align-items-center">
-        {(viewParam === "true" || viewParam === null) && (
-          <div className="d-flex align-items-center">
-            <button
-              className={`btn-custom primary ${
-                currentScreen.left == "dashboard" ? "active" : ""
-              }`}
-              onClick={() => changeScreen("dashboard")}
-            >
-              <span className="material-symbols-outlined inline-icon">
-                tune
-              </span>
-            </button>
-            <button
-              className={`btn-custom code ${
-                currentScreen.left == "code" ? "active" : ""
-              }`}
-              onClick={() => changeScreen("code")}
-            >
-              <b>
-                <span className="material-symbols-outlined inline-icon">
-                  code
-                </span>
-              </b>
-            </button>
-            {isDocsVisible && (
-              <button
-                className={`btn-custom code ${
-                  currentScreen.left == "docs" ? "active" : ""
-                }`}
-                onClick={() => changeScreen("docs")}
-              >
-                <span className="material-symbols-outlined inline-icon">
-                  docs
-                </span>
-              </button>
-            )}
-          </div>
-        )}
+      <h1 className="vis-title text-truncate">{visMetadata?.title}</h1>
+      <div className="d-flex align-items-center gap-1 pe-1">
         {showEdit && (
-          <div className="edit-background">
-            <div className="edit-popup" ref={editPopupRef}>
-              <EditModalManager
-                visMetadata={visMetadata}
-                setShowEdit={setShowEdit}
-                changeVisMetadata={changeVisMetadata}
-                isEditable={isEditable}
-                isOwner={isOwner}
-              />
-            </div>
-          </div>
+          <Modal onClose={() => setShowEdit(false)}>
+            <EditModalManager
+              visMetadata={visMetadata}
+              sources={sources}
+              setShowEdit={setShowEdit}
+              changeVisMetadata={changeVisMetadata}
+              isEditable={isEditable}
+              isOwner={isOwner}
+            />
+          </Modal>
         )}
-        <div className="m-0 ms-3 text-start">
-          <h1 className="small fw-normal m-0">Editor</h1>
-          <h2 className="h5 align-self-center m-0 text-truncate">
-            {visMetadata?.title}
-          </h2>
-        </div>
-      </div>
-      <div className="d-flex justify-content-end align-items-center">
         {/*isEditable && (
           <ShowUploadState mutationData={mutationData} isDirty={isDirty} />
         )*/}
-        <button
-          className="btn btn-link"
-          onClick={() => setIsStopped(!isStopped)}
-          title={isStopped ? "Run visual" : "Stop visual"}
-        >
-          <span className="material-symbols-outlined inline-icon">
-            {isStopped ? "play_arrow" : "stop"}
-          </span>
-        </button>
         <button
           className="btn btn-link"
           onClick={() => setPopupVisuals(!popupVisuals)}
@@ -135,40 +57,30 @@ export function VisTopBar({
         )}
         {currentPrivacy !== "private" && (
           <button
-            className="btn btn-outline-dark me-1 overflow-x-hidden text-nowrap"
+            className="btn btn-outline-dark btn-48 ps-3 pe-4"
             onClick={() => setShowShare(true)}
           >
-            <div>
-              <span className="material-symbols-outlined inline-icon me-2 ms-n1">
-                ios_share
-              </span>
-              <span>Share</span>
-            </div>
+            <span className="material-symbols-outlined">ios_share</span>
+            Share
           </button>
         )}
         <button
-          className="btn btn-outline-dark btn-secondary me-1 overflow-x-hidden ps-3 text-nowrap" // Change styling to make smaller
+          className="btn btn-outline-dark btn-secondary btn-48 ps-3 pe-4"
           onClick={() => setShowEdit(!showEdit)}
         >
-          <div>
-            <span className="material-symbols-outlined inline-icon me-2 ms-n1">
-              edit
-            </span>
-            <span>Edit</span>
-          </div>
+          <span className="material-symbols-outlined">edit</span>
+          Edit
         </button>
         {showShare && (
-          <div className="edit-background">
-            <div className="edit-popup" ref={sharePopupRef}>
-              <ShareMenu
-                visMetadata={visMetadata}
-                visURL={window.location.href}
-                setShowShare={setShowShare}
-                changeVisMetadata={changeVisMetadata}
-                isOwner={isOwner}
-              />
-            </div>
-          </div>
+          <Modal onClose={() => setShowShare(false)}>
+            <ShareMenu
+              visMetadata={visMetadata}
+              visURL={window.location.href}
+              setShowShare={setShowShare}
+              changeVisMetadata={changeVisMetadata}
+              isOwner={isOwner}
+            />
+          </Modal>
         )}
       </div>
     </div>
@@ -193,14 +105,14 @@ function PrivacyDropdown({
   }
 
   return (
-    <div className="dropdown me-1">
+    <div className="dropdown">
       <button
-        className="btn btn-outline-dark ps-3 overflow-x-hidden text-nowrap"
+        className="btn btn-outline-dark btn-48 ps-3 pe-4"
         data-bs-toggle="dropdown"
       >
         {currentPrivacy === "public" && (
           <div>
-            <span className="material-symbols-outlined inline-icon me-2 ms-n1">
+            <span className="material-symbols-outlined inline-icon me-2">
               public
             </span>
             <span>Public</span>
