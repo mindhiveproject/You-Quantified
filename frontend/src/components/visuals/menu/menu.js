@@ -76,7 +76,7 @@ export function MainMenu() {
         <div className="d-flex mb-2">
           <Link
             to="/login"
-            className="btn btn-primary btn-outline-dark text-light me-3"
+            className="btn btn-primary btn-outline-dark me-3"
           >
             Log In
           </Link>
@@ -85,7 +85,7 @@ export function MainMenu() {
           </Link>
         </div>
       )}
-      <div className="pt-4 sticky-top bg-white z-1">
+      <div className="pt-4 sticky-top bg-body z-1">
         <div className="d-flex align-items-center mb-3">
           <input
             type="text"

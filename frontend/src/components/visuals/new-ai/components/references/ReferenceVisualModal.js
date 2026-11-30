@@ -65,7 +65,7 @@ function ReferenceVisualModal({
     <div className="d-flex flex-column p-2">
       <input
         type="text"
-        className="form-control bg-black ai-ref-input"
+        className="form-control bg-body ai-ref-input"
         placeholder="Search by name, id, or link"
         onChange={handleSearchChange}
         value={rawSearch}

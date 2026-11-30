@@ -45,14 +45,14 @@ function HistoryButton({userID}) {
   return (
     <div className="position-relative">
       <button
-        className="btn btn-outline-light d-flex align-items-center me-1 input-btn-layout"
+        className="btn btn-outline-dark d-flex align-items-center me-1 input-btn-layout"
         onClick={() => setShowModal(true)}
       >
         <span className="material-symbols-outlined">history</span>
       </button>
       {showModal && (
         <div
-          className="bg-black border-light position-absolute z-10 popup-bottom-left max-height-70vh overflow-scroll black-scrollbar"
+          className="bg-body border-dark position-absolute z-10 popup-bottom-left max-height-70vh overflow-scroll black-scrollbar"
           ref={historymodalRef}
         >
           <ul className="list-group text-start">
@@ -60,7 +60,7 @@ function HistoryButton({userID}) {
               <button
                 key={item.id || index}
                 className={clsx(
-                  "text-start list-group-item text-start text-white bg-black rounded-0 border-0 truncate-text",
+                  "text-start list-group-item text-start text-body bg-body rounded-0 border-0 truncate-text",
                   index > 0 && "border-top"
                 )}
                 onClick={() => handleHistoryItemClick(item.langGraphThread)}
@@ -69,7 +69,7 @@ function HistoryButton({userID}) {
               </button>
             ))}
             {completeHistory.genAIS.length === 0 && (
-              <div className="text-start list-group-item text-white bg-black rounded-0 border-0">
+              <div className="text-start list-group-item text-body bg-body rounded-0 border-0">
                 No history found
               </div>
             )}

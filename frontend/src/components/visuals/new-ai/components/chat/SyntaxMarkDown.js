@@ -1,8 +1,9 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { vs, vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import remarkGfm from "remark-gfm";
+import { useTheme } from "../../../../../utility/theme";
 
 /**
  * Component that renders markdown with syntax highlighting for code blocks
@@ -11,6 +12,8 @@ import remarkGfm from "remark-gfm";
  * @param {string} props.children - The markdown content to render
  */
 function SyntaxMarkDown({ children }) {
+  const [theme] = useTheme();
+
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
@@ -20,7 +23,7 @@ function SyntaxMarkDown({ children }) {
           return !inline && match ? (
             <SyntaxHighlighter
               children={String(children).replace(/\n$/, "")}
-              style={vscDarkPlus}
+              style={theme === "dark" ? vscDarkPlus : vs}
               language={match[1]}
               PreTag="div"
               {...props}

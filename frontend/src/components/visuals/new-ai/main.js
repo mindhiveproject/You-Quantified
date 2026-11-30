@@ -175,11 +175,11 @@ export function AINewVisual() {
 
   if (!currentUser?.id) {
     return (
-      <div className="vh-100 w-100 bg-black ai-overlay text-white">
+      <div className="vh-100 w-100 ai-overlay text-body">
         <div className="d-flex w-100 h-100 align-items-center justify-content-center">
           <div className="d-flex row align-items-center text-center">
             <p>You must be logged in to generate new visuals with AI</p>
-            <Link className="btn-link link-light" to="/visuals">
+            <Link className="btn-link text-body" to="/visuals">
               {"Main Menu"}
             </Link>
           </div>
@@ -190,11 +190,11 @@ export function AINewVisual() {
 
   if (!currentUser?.isAdmin) {
     return (
-      <div className="vh-100 w-100 bg-black ai-overlay text-white">
+      <div className="vh-100 w-100 ai-overlay text-body">
         <div className="d-flex w-100 h-100 align-items-center justify-content-center">
           <div className="d-flex row align-items-center text-center">
             <p>You must be a platform admin to create visuals with AI</p>
-            <Link className="btn-link link-light" to="/visuals">
+            <Link className="btn-link text-body" to="/visuals">
               {"Main Menu"}
             </Link>
           </div>
@@ -204,7 +204,7 @@ export function AINewVisual() {
   }
 
   return (
-    <div className="vh-100 w-100 bg-black ai-overlay text-white overscroll-x-none">
+    <div className="vh-100 w-100 ai-overlay text-body overscroll-x-none">
       <div className="g-0 p-0 pb-1 pt-1 d-flex justify-content-between align-items-center">
         <div className="d-flex align-items-center justify-content-center">
           <BackButton />
@@ -212,7 +212,7 @@ export function AINewVisual() {
         <div className="d-flex align-items-center me-1">
           <HistoryButton userID={currentUser?.id} />
           <button
-            className="btn btn-outline-light d-flex align-items-center"
+            className="btn btn-outline-dark d-flex align-items-center"
             onClick={() => {
               navigate("/visuals-new-ai");
             }}
@@ -266,7 +266,7 @@ export function AINewVisual() {
             {currentScreen === "intro" && (
               <div className="mt-4 mb-n5">
                 <p className="text-gray-600 m-0 p-0">or</p>
-                <p className="text-light mb-1">
+                <p className="text-body mb-1">
                   Browse the list of featured visuals and use them as a starting
                   point.
                 </p>

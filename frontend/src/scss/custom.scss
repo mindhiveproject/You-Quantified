@@ -51,11 +51,10 @@ $black: #1a1a1a;
 $input-border-radius: 0px;
 $input-border-radius-sm: 0px;
 $input-border-radius-lg: 0px;
-$input-focus-color: #1a1a1a;
 $input-focus-width: 1px;
 $input-focus-box-shadow: 0px;
 $input-border-color: #acacac;
-$input-focus-border-color: #1a1a1a;
+$input-focus-border-color: var(--yq-fg);
 $input-padding-y: 0.75rem;
 
 // Buttons
@@ -63,7 +62,6 @@ $btn-border-radius: 0px;
 $btn-border-radius-sm: 0px;
 $btn-border-radius-lg: 0px;
 $btn-border-width: 1px;
-$btn-border-color: #1a1a1a;
 $btn-padding-y: 0.75rem;
 $btn-padding-x: 1.25rem;
 
@@ -86,8 +84,53 @@ $enable-validation-icons: false;
 $font-family-sans-serif:
   Inter, "Inter", "Helvetica Neue", Arial, Helvetica, sans-serif;
 
+// Dark mode: Bootstrap's own color modes (`data-bs-theme="dark"` on <html>,
+// see utility/theme.js) restyle its components from these. The page is the
+// site's black, not true black, and what is off-white in light mode is off-black.
+$body-color: $black;
+$body-bg-dark: $black;
+$body-color-dark: $gray-100;
+$body-emphasis-color-dark: $white;
+$body-secondary-bg-dark: #262626;
+$body-tertiary-bg-dark: #262626;
+$border-color-dark: #4a4a4a;
+$link-color-dark: $primary;
+
 :root {
   --bs-border-radius: 0rem;
+
+  // The app's own colors, as roles rather than shades: `fg` is the text color
+  // and the strong outline, `bg` the page. The gray scale reverses in dark mode
+  // (`gray-500` is the subtle outline in both), so a rule written against these
+  // follows the theme without a second rule. Light mode is the site's original
+  // palette.
+  --yq-bg: #{$white};
+  --yq-bg-rgb: 255, 255, 255;
+  --yq-fg: #{$black};
+  --yq-gray-100: #{$gray-100};
+  --yq-gray-200: #{$gray-200};
+  --yq-gray-300: #{$gray-300};
+  --yq-gray-400: #{$gray-400};
+  --yq-gray-500: #{$gray-500};
+  --yq-gray-600: #{$gray-600};
+  --yq-gray-700: #{$gray-700};
+  --yq-gray-800: #{$gray-800};
+  --yq-code-bg: #{$black};
+}
+
+[data-bs-theme="dark"] {
+  --yq-bg: #{$black};
+  --yq-bg-rgb: 26, 26, 26;
+  --yq-fg: #{$gray-100};
+  --yq-gray-100: #262626;
+  --yq-gray-200: #333333;
+  --yq-gray-300: #3d3d3d;
+  --yq-gray-400: #4a4a4a;
+  --yq-gray-500: #{$gray-600};
+  --yq-gray-600: #{$gray-500};
+  --yq-gray-700: #{$gray-400};
+  --yq-gray-800: #{$gray-300};
+  --yq-code-bg: #262626;
 }
 
 body {
@@ -99,7 +142,6 @@ body {
   height: 100%;
   overflow: hidden;
   position: relative;
-  --bs-body-color: #1a1a1a;
 }
 
 html {
@@ -107,7 +149,7 @@ html {
   width: 100%;
   overflow: hidden;
   position: relative;
-  background-color: white;
+  background-color: var(--yq-bg);
 }
 
 h4 {
@@ -123,11 +165,11 @@ h6 {
 }
 
 blockquote {
-  border-left: 4px solid $gray-400; /* Gray line on the left */
+  border-left: 4px solid var(--yq-gray-400); /* Gray line on the left */
   padding-left: 1em; /* Space between line and text */
   margin-left: 0;
   margin-right: 0;
-  color: $gray-700; /* Slightly muted text color */
+  color: var(--yq-gray-700); /* Slightly muted text color */
 }
 
 div.code-editor {
@@ -137,12 +179,12 @@ div.code-editor {
 }
 
 .btn-dark:hover {
-  color: #1a1a1a !important;
-  background-color: rgb(237, 237, 237) !important;
+  color: var(--yq-fg) !important;
+  background-color: var(--yq-gray-200) !important;
 }
 
 .btn-link:hover {
-  color: $black !important;
+  color: var(--yq-fg) !important;
 }
 
 .btn-outline-dark.bg-light:hover {
@@ -155,17 +197,17 @@ div.code-editor {
 }
 
 .hover-black:hover {
-  color: $black !important;
+  color: var(--yq-fg) !important;
 }
 
 .btn-gray {
-  background-color: $gray-300 !important;
-  color: $black !important;
+  background-color: var(--yq-gray-300) !important;
+  color: var(--yq-fg) !important;
 }
 
 .btn-gray:hover {
-  background-color: $black !important;
-  color: white !important;
+  background-color: var(--yq-fg) !important;
+  color: var(--yq-bg) !important;
 }
 
 .auth-failed input {
@@ -191,8 +233,8 @@ div.w-10px {
     position: absolute;
     top: 119px;
     left: 57px;
-    border: solid 1px black;
-    background: white;
+    border: solid 1px var(--yq-fg);
+    background: var(--yq-bg);
     padding: 2rem;
     text-align: left;
     z-index: 102;
@@ -212,7 +254,7 @@ div.w-10px {
   }
 
   60% {
-    background-color: white;
+    background-color: var(--yq-bg);
   }
 
   100% {
@@ -222,15 +264,15 @@ div.w-10px {
 
 @keyframes flashRecord {
   0% {
-    color: black;
+    color: var(--yq-fg);
   }
 
   60% {
-    color: $white;
+    color: var(--yq-bg);
   }
 
   100% {
-    color: black;
+    color: var(--yq-fg);
   }
 }
 
@@ -245,8 +287,8 @@ div.w-10px {
   left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  border: solid 1px black;
-  background: white;
+  border: solid 1px var(--yq-fg);
+  background: var(--yq-bg);
   padding: 2rem;
   text-align: left;
   z-index: 102;
@@ -262,15 +304,15 @@ div.w-10px {
   z-index: 1;
   margin: -2rem -2rem 1rem;
   padding: 2rem 2rem 0.75rem;
-  background: white;
+  background: var(--yq-bg);
 }
 
-$popover-bg: rgba(255, 255, 255);
-$popover-header-bg: rgba(255, 255, 255);
-$popover-border-color: $gray-200;
+$popover-bg: var(--yq-bg);
+$popover-header-bg: var(--yq-bg);
+$popover-border-color: var(--yq-gray-200);
 
 @mixin blur-background($top, $height) {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(var(--yq-bg-rgb), 0.95);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   height: $height;
@@ -288,7 +330,7 @@ $popover-border-color: $gray-200;
 // The shared Modal's backdrop: half the whiteness and blur, so the page
 // behind it still reads as being underneath.
 .edit-background.modal-backdrop-light {
-  background-color: rgba(255, 255, 255, 0.475);
+  background-color: rgba(var(--yq-bg-rgb), 0.475);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -307,7 +349,7 @@ $popover-border-color: $gray-200;
 }
 
 .blur-bg {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(var(--yq-bg-rgb), 0.95);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -337,9 +379,9 @@ $popover-border-color: $gray-200;
   position: absolute;
   top: 100%;
   right: 0px;
-  background-color: #1a1a1a;
-  border: 1px solid white;
-  color: white;
+  background-color: var(--yq-bg);
+  border: 1px solid var(--yq-fg);
+  color: var(--yq-fg);
   padding: 2rem;
   width: 400px;
   z-index: 102;
@@ -362,11 +404,7 @@ $popover-border-color: $gray-200;
 
     // As a native popover under the button that opened it (see `PopupButton`):
     // it opens at the button's left edge, or at its right edge with `.end`.
-    // On the page rather than over the code, so it is white with a black outline.
     &.anchored {
-      background-color: $white;
-      border-color: $black;
-      color: $black;
       position: fixed;
       inset: auto;
       margin: 0.25rem 0;
@@ -377,10 +415,6 @@ $popover-border-color: $gray-200;
       }
     }
   }
-}
-
-.border-light {
-  border: 1px solid #f8f9fa !important;
 }
 
 .border-grey {
@@ -411,7 +445,7 @@ $popover-border-color: $gray-200;
   width: 100vw;
   top: 0;
   left: 0;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(var(--yq-bg-rgb), 0.8);
   z-index: 102;
 }
 
@@ -443,8 +477,8 @@ $popover-border-color: $gray-200;
   min-height: 90vh;
 
   pre {
-    background: #1a1a1a;
-    color: white;
+    background: var(--yq-code-bg);
+    color: #fff;
     border-radius: 0.5rem;
     margin: 1.5rem 0;
     padding: 0.75rem 1rem;
@@ -506,8 +540,8 @@ $popover-border-color: $gray-200;
 }
 
 .accordion-color {
-  --bs-accordion-active-bg: #ffffff;
-  --bs-accordion-active-color: #1a1a1a;
+  --bs-accordion-active-bg: var(--yq-bg);
+  --bs-accordion-active-color: var(--yq-fg);
 }
 
 .inline-icon {
@@ -589,7 +623,7 @@ div.big-right-margin {
   .accordion-item {
     background-color: none;
     border-radius: 0 !important;
-    border: #ced4da solid 1px;
+    border: var(--yq-gray-400) solid 1px;
 
     .accordion-button {
       background: none;
@@ -615,12 +649,12 @@ div.big-right-margin {
     .accordion-button:not(.collapsed) {
       outline: none;
       box-shadow: none;
-      color: #1a1a1a;
+      color: var(--yq-fg);
     }
 
     .card {
       border-radius: 0 !important;
-      border-color: #1a1a1a;
+      border-color: var(--yq-fg);
     }
   }
 }
@@ -633,7 +667,7 @@ div.big-left-margin {
   width: 400px;
   margin-left: auto;
   margin-right: auto;
-  border: 1px solid #1a1a1a;
+  border: 1px solid var(--yq-fg);
   padding: 2rem;
 }
 
@@ -665,12 +699,12 @@ canvas {
 }
 
 .black-scrollbar {
-  scrollbar-color: $gray-600 $black;
+  scrollbar-color: var(--yq-gray-600) var(--yq-bg);
   scrollbar-width: thin;
 }
 
 .black-scrollbar::-webkit-scrollbar {
-  scrollbar-color: $gray-600 $black;
+  scrollbar-color: var(--yq-gray-600) var(--yq-bg);
   scrollbar-width: thin;
 }
 
@@ -680,7 +714,7 @@ canvas {
 
 .modal {
   background: none;
-  background-color: rgba(255, 255, 255, 0.5) !important;
+  background-color: rgba(var(--yq-bg-rgb), 0.5) !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -712,7 +746,7 @@ canvas {
   position: absolute;
   top: calc(60px + 1rem);
   right: 1rem;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--yq-gray-300);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -740,15 +774,15 @@ canvas {
   border: none;
   font-weight: 500;
 
-  color: rgb(159, 159, 159);
+  color: var(--yq-gray-500);
 }
 
 .filter-button:hover {
-  color: rgb(85, 85, 85);
+  color: var(--yq-gray-700);
 }
 
 .filter-button.active {
-  color: #1a1a1a;
+  color: var(--yq-fg);
   font-weight: 600;
 }
 
@@ -793,7 +827,7 @@ canvas {
   }
 
   .dropdown-menu > li:hover {
-    background-color: #f1f1f1;
+    background-color: var(--yq-gray-200);
   }
 
   .dropdown-menu > li:hover > .submenu {
@@ -812,8 +846,8 @@ canvas {
 .connection-loading {
   background: linear-gradient(
     -45deg,
-    rgb(226, 226, 226) 49%,
-    rgb(255, 255, 255) 50%
+    var(--yq-gray-200) 49%,
+    var(--yq-bg) 50%
   );
   background-size: 210% 210%;
   animation: 1.25s ease-in-out 0.8s infinite alternate moveBackground;
@@ -866,12 +900,12 @@ canvas {
 
 // Navbar style
 .styled-navbar {
-  border-bottom: 1px solid #1a1a1a;
+  border-bottom: 1px solid var(--yq-fg);
   height: 3.75rem;
 }
 
 .styled-navbar .nav-link {
-  color: #1a1a1a;
+  color: var(--yq-fg);
   margin-right: 2rem;
   padding-left: 0.5rem;
   padding-right: 0.5rem;
@@ -895,7 +929,7 @@ canvas {
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  border-bottom: #1a1a1a solid 1px;
+  border-bottom: var(--yq-fg) solid 1px;
   height: 60px;
   padding-top: -1px;
   padding-bottom: -1px;
@@ -909,7 +943,7 @@ canvas {
 .ProseMirror h1.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: #adb5bd;
+  color: var(--yq-gray-500);
   pointer-events: none;
   height: 0;
 }
@@ -958,7 +992,7 @@ canvas {
 }
 
 .image-hover-text {
-  color: #1a1a1a;
+  color: var(--yq-fg);
   pointer-events: none;
 }
 
@@ -980,12 +1014,12 @@ canvas {
 }
 
 .grid-item:hover {
-  background-color: #f9f9f9;
+  background-color: var(--yq-gray-100);
   border-color: #7749f8;
 }
 
 .grid-item:active {
-  background-color: #f9f9f9;
+  background-color: var(--yq-gray-100);
   border-color: #7749f8;
 }
 
@@ -996,7 +1030,7 @@ canvas {
 
 .p5-card {
   height: 1.75rem;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--yq-gray-300);
   padding: 0%;
   display: flex;
   align-items: center;
@@ -1025,7 +1059,7 @@ canvas {
 
 .devices-close-btn {
   background: none;
-  color: black;
+  color: var(--yq-fg);
   border: none;
   position: absolute;
   top: 0;
@@ -1037,7 +1071,7 @@ canvas {
 }
 
 .ai-overlay {
-  background-color: $black;
+  background-color: var(--yq-bg);
   height: 100vh;
   width: 100vw;
   position: fixed;
@@ -1062,7 +1096,7 @@ canvas {
 }
 
 .button-list .btn:hover {
-  background-color: white;
+  background-color: var(--yq-bg);
 }
 
 .button-list {
@@ -1088,9 +1122,9 @@ canvas {
 }
 
 .panel-div {
-  border-color: #1a1a1a;
+  border-color: var(--yq-fg);
   border-width: 50px;
-  background-color: #1a1a1a;
+  background-color: var(--yq-fg);
   margin: 10%;
 }
 
@@ -1118,7 +1152,7 @@ input.invisible-input:focus {
 }
 
 input.vis-name-input::placeholder {
-  color: #1a1a1a;
+  color: var(--yq-fg);
 }
 
 .split-pane-col {
@@ -1164,12 +1198,12 @@ input.vis-name-input::placeholder {
 }
 
 .split-pane-right {
-  background-color: #fff;
+  background-color: var(--yq-bg);
 }
 
 .split-pane-top,
 .split-pane-bottom {
-  background-color: #ccc;
+  background-color: var(--yq-gray-300);
   text-align: left;
   padding: 2%;
 }
@@ -1179,7 +1213,7 @@ input.vis-name-input::placeholder {
   z-index: 2;
 
   .vl {
-    border-right: 1px solid #1a1a1a;
+    border-right: 1px solid var(--yq-fg);
     height: 100%;
     margin-left: -8px;
     padding-left: 8px;
@@ -1217,7 +1251,7 @@ input.vis-name-input::placeholder {
 
 // Lessons SCSS Code
 .inline-menu {
-  background-color: #ffffff;
+  background-color: var(--yq-bg);
   box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.07);
   padding: 0.4rem;
   border-radius: 0.25rem;
@@ -1233,18 +1267,19 @@ input.vis-name-input::placeholder {
 }
 
 // The code tab's bar: the same height and buttons as the other tabs' action
-// bars, but dark to sit on top of the editor.
+// bars, in the page's colors to sit on top of the editor.
 .menu-bar-code {
   flex-shrink: 0;
-  background-color: #1a1a1a;
-  color: #f8f9fa;
+  background-color: var(--yq-bg);
+  border-bottom: 1px solid var(--yq-gray-500);
+  color: var(--yq-fg);
   height: 48px;
 }
 
 .small-bar-button-dark {
   background: none;
   border: none;
-  color: #f8f9fa !important;
+  color: var(--yq-fg) !important;
   width: 48px;
   height: 48px;
   // Stays a square when the bar is narrow, instead of squeezing against the tabs.
@@ -1258,17 +1293,17 @@ input.vis-name-input::placeholder {
 }
 
 .small-bar-button-dark:hover {
-  color: #1a1a1a !important;
-  background: #f8f9fa !important;
+  color: var(--yq-bg) !important;
+  background: var(--yq-fg) !important;
 }
 
 .small-bar-button-dark:disabled {
-  color: $gray-500 !important;
+  color: var(--yq-gray-500) !important;
   opacity: 1;
 }
 
 // A file's tab in the code bar. Hovering fills it like the bar's buttons; the
-// open file is outlined in green.
+// open file is outlined in purple.
 .code-tabs {
   overflow-x: auto;
   min-width: 0;
@@ -1280,21 +1315,21 @@ input.vis-name-input::placeholder {
   padding: 0 12px;
   border: 1px solid transparent;
   background: none;
-  color: #f8f9fa;
+  color: var(--yq-fg);
   font-weight: 600;
   white-space: nowrap;
 
   &:hover {
-    background: #f8f9fa;
-    color: #1a1a1a;
+    background: var(--yq-fg);
+    color: var(--yq-bg);
   }
 
   &.active {
-    border-color: $secondary;
-    color: $secondary;
+    border-color: $primary;
+    color: $primary;
     &:hover {
-      background: $secondary;
-      color: #1a1a1a;
+      background: $primary;
+      color: $white;
     }
   }
 
@@ -1371,9 +1406,9 @@ input.vis-name-input::placeholder {
   gap: 8px;
   padding: 0 12px;
   white-space: nowrap;
-  --bs-btn-disabled-bg: #{$gray-100};
-  --bs-btn-disabled-color: #{$gray-500};
-  --bs-btn-disabled-border-color: #{$gray-500};
+  --bs-btn-disabled-bg: #{var(--yq-gray-100)};
+  --bs-btn-disabled-color: #{var(--yq-gray-500)};
+  --bs-btn-disabled-border-color: #{var(--yq-gray-500)};
   --bs-btn-disabled-opacity: 1;
 }
 
@@ -1399,20 +1434,20 @@ input.vis-name-input::placeholder {
   gap: 4px;
   height: 40px;
   padding: 0 16px 0 12px;
-  border: 1px solid $black;
-  background-color: $white;
-  color: $black;
+  border: 1px solid var(--yq-fg);
+  background-color: var(--yq-bg);
+  color: var(--yq-fg);
   line-height: 20px;
   white-space: nowrap;
 }
 
 button.tag:hover {
-  background-color: $gray-200;
+  background-color: var(--yq-gray-200);
 }
 
 button.tag.active {
-  background-color: $black;
-  color: $white;
+  background-color: var(--yq-fg);
+  color: var(--yq-bg);
   padding-right: 8px;
 }
 
@@ -1427,9 +1462,9 @@ button.tag.active {
   border: none;
   border-radius: 100px;
   background: none;
-  color: $black;
+  color: var(--yq-fg);
   &:hover {
-    background-color: $gray-200;
+    background-color: var(--yq-gray-200);
   }
 }
 
@@ -1471,8 +1506,8 @@ button.tag.active {
 }
 
 // Whether the side navigation draws a line around each button. Try
-// `1px solid $black` or `1px solid $gray-500`.
-$side-nav-outline: 1px solid $black;
+// `1px solid var(--yq-fg)` or `1px solid var(--yq-gray-500)`.
+$side-nav-outline: 1px solid var(--yq-fg);
 
 // The left pane's tabs, stacked. Hovering one widens it over the pane to show
 // its name.
@@ -1483,15 +1518,15 @@ $side-nav-outline: 1px solid $black;
   flex-direction: column;
   flex-shrink: 0;
   width: 60px;
-  border-right: 1px solid $black;
-  background-color: $white;
+  border-right: 1px solid var(--yq-fg);
+  background-color: var(--yq-bg);
 
   .btn {
     height: 60px;
     min-width: 60px;
     border: $side-nav-outline;
-    background-color: $white;
-    color: $black;
+    background-color: var(--yq-bg);
+    color: var(--yq-fg);
   }
 
   // Overlap the lines above and between the buttons so none draw twice.
@@ -1508,8 +1543,8 @@ $side-nav-outline: 1px solid $black;
   // file. Repeating the outline here keeps it black when a tab is selected.
   .btn:hover,
   .btn.active {
-    background-color: $black;
-    color: $white;
+    background-color: var(--yq-fg);
+    color: var(--yq-bg);
     border: $side-nav-outline;
   }
 
@@ -1526,8 +1561,8 @@ $side-nav-outline: 1px solid $black;
   display: flex;
   justify-content: flex-end;
   flex-shrink: 0;
-  background-color: $gray-100;
-  border-bottom: 1px solid $gray-500;
+  background-color: var(--yq-gray-100);
+  border-bottom: 1px solid var(--yq-gray-500);
 
   // Overlap the bar above and its own bottom line so the borders align.
   .btn {
@@ -1562,10 +1597,10 @@ $side-nav-outline: 1px solid $black;
   padding: 0;
   border: none;
   background: none;
-  color: $black;
+  color: var(--yq-fg);
 
   &:hover {
-    background-color: $gray-200;
+    background-color: var(--yq-gray-200);
   }
 
   &.is-active {
@@ -1573,7 +1608,7 @@ $side-nav-outline: 1px solid $black;
   }
 
   &:disabled {
-    color: $gray-500;
+    color: var(--yq-gray-500);
     background: none;
   }
 }
@@ -1582,7 +1617,7 @@ $side-nav-outline: 1px solid $black;
   flex-shrink: 0;
   width: 1px;
   height: 24px;
-  background-color: $gray-500;
+  background-color: var(--yq-gray-500);
 }
 
 .tool-overflow {
@@ -1594,8 +1629,8 @@ $side-nav-outline: 1px solid $black;
   flex-wrap: wrap;
   align-items: center;
   max-width: 100%;
-  background-color: $gray-100;
-  border: 1px solid $gray-500;
+  background-color: var(--yq-gray-100);
+  border: 1px solid var(--yq-gray-500);
   border-top: none;
 }
 
@@ -1607,9 +1642,9 @@ $side-nav-outline: 1px solid $black;
   gap: 24px;
   flex-shrink: 0;
   padding: 16px 24px;
-  background-color: $gray-100;
-  // border-bottom: 1px solid $gray-500;
-  color: $gray-700;
+  background-color: var(--yq-gray-100);
+  // border-bottom: 1px solid var(--yq-gray-500);
+  color: var(--yq-gray-700);
 }
 
 .pane-title {
@@ -1621,23 +1656,27 @@ $side-nav-outline: 1px solid $black;
 // A parameter, tinted by where its value comes from: a streaming device, a
 // device that isn't sending anything, or nothing at all.
 .mapping-card {
-  --status-color: #{$black};
+  --status-color: var(--yq-fg);
+  // The text on the status color when it fills a button.
+  --status-text: var(--yq-bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 10px 10px 10px 16px;
-  background-color: $gray-100;
-  border: 1px solid $gray-500;
+  background-color: var(--yq-gray-100);
+  border: 1px solid var(--yq-gray-500);
   color: var(--status-color);
 
   &.streaming {
     --status-color: #{$primary};
+    --status-text: #{$white};
     border-color: $primary;
   }
 
   &.disconnected {
     --status-color: #{$danger};
+    --status-text: #{$white};
     border-color: $danger;
   }
 
@@ -1686,7 +1725,7 @@ $side-nav-outline: 1px solid $black;
 
   &:hover {
     background-color: var(--status-color);
-    color: $white;
+    color: var(--status-text);
   }
 }
 
@@ -1696,8 +1735,8 @@ $side-nav-outline: 1px solid $black;
   flex-shrink: 0;
   width: 18px;
   height: 19px;
-  border: 1px solid $black;
-  background-color: $white;
+  border: 1px solid var(--yq-fg);
+  background-color: var(--yq-bg);
 }
 
 input:checked + .check-square {
@@ -1715,7 +1754,7 @@ input:focus-visible + .check-square {
   align-items: flex-start;
   gap: 8px;
   padding: 12px;
-  background-color: $gray-100;
+  background-color: var(--yq-gray-100);
   cursor: pointer;
 
   .check-square {
@@ -1731,11 +1770,11 @@ input:focus-visible + .check-square {
   height: 60px;
   margin-right: -1px;
   padding: 0 16px;
-  border: 1px solid $black;
-  color: $black;
+  border: 1px solid var(--yq-fg);
+  color: var(--yq-fg);
 
   small {
-    color: $gray-500;
+    color: var(--yq-gray-500);
   }
 
   input {
@@ -1749,9 +1788,9 @@ input:focus-visible + .check-square {
   }
 
   &.readonly {
-    background-color: $gray-200;
+    background-color: var(--yq-gray-200);
     small {
-      color: $gray-600;
+      color: var(--yq-gray-600);
     }
   }
 
@@ -1778,10 +1817,10 @@ input:focus-visible + .check-square {
     text-align: start;
 
     &:hover {
-      background-color: $black;
-      color: $white;
+      background-color: var(--yq-fg);
+      color: var(--yq-bg);
       small {
-        color: $gray-400;
+        color: var(--yq-gray-400);
       }
     }
   }
@@ -1792,8 +1831,8 @@ input:focus-visible + .check-square {
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  background-color: $gray-100;
-  border: 1px solid $gray-500;
+  background-color: var(--yq-gray-100);
+  border: 1px solid var(--yq-gray-500);
 
   .title {
     margin: 0 0 8px;
@@ -1816,7 +1855,7 @@ input:focus-visible + .check-square {
   padding: 0 12px;
   font-weight: 500;
   white-space: nowrap;
-  color: $black;
+  color: var(--yq-fg);
 
   &.streaming {
     color: $primary;
@@ -1830,15 +1869,15 @@ input:focus-visible + .check-square {
   flex-direction: column;
   gap: 8px;
   padding: 12px 16px 12px 12px;
-  border: 1px solid $gray-500;
+  border: 1px solid var(--yq-gray-500);
 
   // The catalog in the link modal gets a black outline.
   &.catalog {
-    border-color: $black;
+    border-color: var(--yq-fg);
   }
 
   &.muted {
-    background-color: $gray-200;
+    background-color: var(--yq-gray-200);
   }
 
   // Spans, not paragraphs, so Bootstrap's paragraph margin and line height
@@ -1872,7 +1911,7 @@ input:focus-visible + .check-square {
   padding: 0;
   border: none;
   background: none;
-  color: $black;
+  color: var(--yq-fg);
   text-align: start;
 
   .section-title {
@@ -1883,11 +1922,11 @@ input:focus-visible + .check-square {
     display: block;
     font-size: $font-size-base;
     font-weight: 400;
-    color: $gray-500;
+    color: var(--yq-gray-500);
   }
 
   &.large .section-title {
-    color: $gray-800;
+    color: var(--yq-gray-800);
   }
 
   .material-symbols-outlined {
@@ -1936,7 +1975,7 @@ input:focus-visible + .check-square {
 }
 
 .separator-row {
-  border: 5px solid black;
+  border: 5px solid var(--yq-fg);
   cursor: row-resize;
 }
 
@@ -1952,7 +1991,7 @@ input:focus-visible + .check-square {
 
 // AI Specific styling
 .btn-ai-back {
-  color: white !important;
+  color: var(--yq-fg) !important;
   &:hover {
     color: $primary !important;
     background: none !important;
@@ -1984,14 +2023,14 @@ input:focus-visible + .check-square {
 
 .btn-hover-primary {
   &:hover {
-    background-color: $black !important;
+    background-color: var(--yq-bg) !important;
     border-color: $primary !important;
   }
 }
 
 .ai-input-textbox {
   background: none !important;
-  color: $white !important;
+  color: var(--yq-fg) !important;
   border: none !important;
 
   overflow: scroll;
@@ -2001,7 +2040,7 @@ input:focus-visible + .check-square {
   max-height: 30vh !important;
 
   &::placeholder {
-    color: $gray-600;
+    color: var(--yq-gray-600);
   }
   &:focus {
     border: none !important;
@@ -2010,15 +2049,15 @@ input:focus-visible + .check-square {
 }
 
 .ai-ref-input {
-  color: $white !important;
+  color: var(--yq-fg) !important;
 
   &::placeholder {
-    color: $gray-600 !important;
+    color: var(--yq-gray-600) !important;
   }
 }
 
 .text-gray-600 {
-  color: $gray-600 !important;
+  color: var(--yq-gray-600) !important;
 }
 
 .w-300px {
@@ -2073,19 +2112,15 @@ input:focus-visible + .check-square {
 }
 
 .gray-500 {
-  color: $gray-500;
+  color: var(--yq-gray-500);
 }
 
 .bg-gray-800 {
-  background-color: $gray-800 !important;
+  background-color: var(--yq-gray-800) !important;
 }
 
 .bg-gray-500 {
-  background-color: $gray-200 !important;
-}
-
-.bg-black {
-  background-color: $black;
+  background-color: var(--yq-gray-200) !important;
 }
 
 .w-40 {
@@ -2097,8 +2132,8 @@ input:focus-visible + .check-square {
 }
 
 .ai-input-wrapper {
-  border: $white solid 1px !important;
-  color: $white !important;
+  border: var(--yq-fg) solid 1px !important;
+  color: var(--yq-fg) !important;
   caret-color: $primary !important;
 }
 
@@ -2136,7 +2171,8 @@ input:focus-visible + .check-square {
 // General variables
 
 
-$btn-link-color: black;
+$btn-link-color: var(--yq-fg);
+$btn-link-hover-color: var(--yq-fg);
 $list-group-active-color: #1a1a1a;
 $list-group-active-border-color: #ffc107;
 $list-group-active-bg: #fff9e6;

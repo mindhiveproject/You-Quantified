@@ -1,0 +1,46 @@
+// What Bootstrap's own classes mean in each theme. Loaded after Bootstrap so it
+// wins over the colors Bootstrap fixes into `.btn-dark` and `.btn-outline-dark`.
+// In this app "dark" is the color that contrasts with the page: black text and
+// outlines on the light page, off-white ones on the dark page.
+
+[data-bs-theme="dark"] {
+  --bs-dark-rgb: 248, 249, 250;
+  --bs-light-rgb: 38, 38, 38;
+}
+
+.btn-dark {
+  --bs-btn-color: var(--yq-bg);
+  --bs-btn-bg: var(--yq-fg);
+  --bs-btn-border-color: var(--yq-fg);
+  --bs-btn-hover-color: var(--yq-fg);
+  --bs-btn-hover-bg: var(--yq-gray-200);
+  --bs-btn-hover-border-color: var(--yq-fg);
+  --bs-btn-active-color: var(--yq-fg);
+  --bs-btn-active-bg: var(--yq-gray-200);
+  --bs-btn-active-border-color: var(--yq-fg);
+  --bs-btn-disabled-color: var(--yq-bg);
+  --bs-btn-disabled-bg: var(--yq-fg);
+  --bs-btn-disabled-border-color: var(--yq-fg);
+}
+
+.btn-outline-dark {
+  --bs-btn-color: var(--yq-fg);
+  --bs-btn-border-color: var(--yq-fg);
+  --bs-btn-hover-color: var(--yq-bg);
+  --bs-btn-hover-bg: var(--yq-fg);
+  --bs-btn-hover-border-color: var(--yq-fg);
+  --bs-btn-active-color: var(--yq-bg);
+  --bs-btn-active-bg: var(--yq-fg);
+  --bs-btn-active-border-color: var(--yq-fg);
+  --bs-btn-disabled-color: var(--yq-fg);
+  --bs-btn-disabled-border-color: var(--yq-fg);
+
+  // A filled button with the outline's border keeps its fill's own text.
+  &.btn-primary {
+    --bs-btn-color: #{$white};
+  }
+
+  &.btn-secondary {
+    --bs-btn-color: #{$black};
+  }
+}

@@ -96,7 +96,7 @@ function AIInputBox({ inputValue, setInputValue, inputDisabled, onSubmit, additi
               </div>
               <div>
                 <motion.button
-                  className="d-flex justify-content-center btn btn-outline-light btn-primary h-48px w-48px"
+                  className="d-flex justify-content-center btn btn-outline-dark btn-primary h-48px w-48px"
                   disabled={inputDisabled}
                   onClick={onSubmit}
                 >

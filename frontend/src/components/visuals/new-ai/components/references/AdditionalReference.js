@@ -12,7 +12,7 @@ function AdditionalReference({ reference, removeReference }) {
   return (
     <button
       className={clsx(
-        "btn bg-gray-800 btn-outline-light text-white",
+        "btn bg-gray-800 btn-outline-dark text-body",
         "pt-0 pb-0 pe-2 ps-2 h-40px mb-1 me-1 max-width-ai-references",
         "d-flex align-items-center"
       )}
