@@ -1,0 +1,31 @@
+frontend/src/scss/custom.scss
+  s_d6b80258e3241b::t_02c26268f7f88e 99-100,525-527,529-530
+frontend/src/components/visuals/dashboard/docs/main.js
+  s_d6b80258e3241b::t_02c26268f7f88e 357
+"frontend/src/components/visuals/dashboard/data sources/link_modal.js"
+  s_140e34f7fc408d::t_7af6e05a11b3a4 177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "00580b8b64f03a4651c635747870843af2fda348",
+  "prompts": {},
+  "sessions": {
+    "s_140e34f7fc408d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fb83a382-7990-4c62-b9ce-7b93c5c1bce2",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    },
+    "s_d6b80258e3241b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7d80a08-89cd-4deb-a2dc-7ce769e4381a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
