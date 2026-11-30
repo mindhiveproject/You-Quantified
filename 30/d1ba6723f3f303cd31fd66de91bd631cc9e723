@@ -1,0 +1,55 @@
+frontend/src/components/visuals/sketch/parameterTypes.js
+  s_aa8a66360f0c4e::t_414644a4df6d0d 29-45
+"frontend/src/components/visuals/dashboard/data mappings/dropdown_menu.js"
+  s_aa8a66360f0c4e::t_b28bf776ed69a8 5,7,11-13,51,74,83,121,149-151,155,157-168,174-176
+frontend/src/devices/mappings.js
+  s_aa8a66360f0c4e::t_73a817ce26d50a 4-5,8-10,13,20,25,29,31-33,36-55,59-64
+"frontend/src/components/visuals/dashboard/data sources/source_card.js"
+  s_e550bb1e532df9::t_6168325595bb99 184
+"frontend/src/components/visuals/dashboard/data mappings/value_controls.js"
+  s_aa8a66360f0c4e::t_e34d5663e3cb54 26
+frontend/src/devices/outputs.js
+  s_aa8a66360f0c4e::t_1c0286c6eab3c9 9
+  s_aa8a66360f0c4e::t_5dce7183588078 78-79
+"frontend/src/components/visuals/dashboard/data mappings/data_management.js"
+  s_aa8a66360f0c4e::t_bce133feb7e9b2 7-8,59-60,62,67,128,132
+frontend/src/devices/receivers.js
+  s_34e8e1bd135509::t_5fc8084cd1fbb2 66-70,74-92
+frontend/src/store/store.js
+  s_aa8a66360f0c4e::t_d473ebbc14f3d7 2
+  s_aa8a66360f0c4e::t_15973047648d79 68-71
+"frontend/src/components/visuals/dashboard/data mappings/sliders.js"
+  s_aa8a66360f0c4e::t_e34d5663e3cb54 1-2,4,6,86,89-90,92-96,98-103,114-116,119,132,135,159-164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "30d1ba6723f3f303cd31fd66de91bd631cc9e723",
+  "prompts": {},
+  "sessions": {
+    "s_34e8e1bd135509": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc1fe403-d4d7-4149-a491-c128ecfbc29d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    },
+    "s_aa8a66360f0c4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d14f6481-87fd-402e-aaa6-20247d052166",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    },
+    "s_e550bb1e532df9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f7321637-e8d2-46f3-918e-def114ee9039",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
