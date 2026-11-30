@@ -140,6 +140,7 @@ function InputRow({ source, input, isEditable }) {
       {!held && LINK_DEVICES.has(input.device) && (
         <LinkSetting source={source} input={input} isEditable={isEditable} />
       )}
+      {!held && needsCamera(input.device) && <CameraSetting />}
       {held && needsCamera(input.device) && (
         <CameraPreview sourceId={source.id} inputId={input.id} />
       )}
@@ -199,6 +200,40 @@ function LinkSetting({ source, input, isEditable }) {
       value={options[key] ?? ""}
       onSave={(value) => patch({ [key]: value || undefined })}
     />
+  );
+}
+
+// Which camera the vision inputs use. They share one camera, so the choice is
+// the runtime's, and it can only change while that camera is closed.
+function CameraSetting() {
+  const [cameras, setCameras] = useState([]);
+  const [cameraId, setCameraId] = useState(deviceRuntime.cameraId ?? "");
+  const open = useCameraStream() !== null;
+
+  useEffect(() => {
+    import("@mindhive_science/yq-data")
+      .then(({ VideoReceiver }) => VideoReceiver.listCameras())
+      .then(setCameras);
+  }, []);
+
+  return (
+    <select
+      className="form-select"
+      aria-label="Camera"
+      value={cameraId}
+      disabled={open}
+      onChange={(event) => {
+        deviceRuntime.cameraId = event.target.value || undefined;
+        setCameraId(event.target.value);
+      }}
+    >
+      <option value="">Default camera</option>
+      {cameras.map((camera, i) => (
+        <option key={camera.deviceId} value={camera.deviceId}>
+          {camera.label || `Camera ${i + 1}`}
+        </option>
+      ))}
+    </select>
   );
 }
 

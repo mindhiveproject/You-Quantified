@@ -39,6 +39,8 @@ class DeviceRuntime {
     this.camera = null;
     this.cameraOpening = null;
     this.cameraUsers = 0;
+    // The camera to open, chosen before connecting; undefined is the default.
+    this.cameraId = undefined;
     this.recorder = null;
     this.listeners = new Set();
     // `${sourceId}/${inputId}` -> input options chosen in this session and not
@@ -91,7 +93,7 @@ class DeviceRuntime {
 
     const receiver = new yq.VideoReceiver(video);
     try {
-      await receiver.connect();
+      await receiver.connect({ deviceId: this.cameraId });
       await receiver.startStream();
     } catch (error) {
       container.remove();
