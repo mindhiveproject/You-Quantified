@@ -204,7 +204,9 @@ function LinkSetting({ source, input, isEditable }) {
 }
 
 // Which camera the vision inputs use. They share one camera, so the choice is
-// the runtime's, and it can only change while that camera is closed.
+// the runtime's, and it can only change while that camera is closed. Browsers
+// hide camera names until a camera has been opened, so the choice appears once
+// a connection has granted that.
 function CameraSetting() {
   const [cameras, setCameras] = useState([]);
   const [cameraId, setCameraId] = useState(deviceRuntime.cameraId ?? "");
@@ -215,6 +217,8 @@ function CameraSetting() {
       .then(({ VideoReceiver }) => VideoReceiver.listCameras())
       .then(setCameras);
   }, []);
+
+  if (!cameras.some((camera) => camera.label)) return null;
 
   return (
     <select
@@ -228,9 +232,9 @@ function CameraSetting() {
       }}
     >
       <option value="">Default camera</option>
-      {cameras.map((camera, i) => (
+      {cameras.map((camera) => (
         <option key={camera.deviceId} value={camera.deviceId}>
-          {camera.label || `Camera ${i + 1}`}
+          {camera.label}
         </option>
       ))}
     </select>
@@ -310,6 +314,25 @@ export function OutputChips({ source }) {
     })),
   );
   const shown = showAll ? channels : channels.slice(0, OUTPUTS_SHOWN);
+
+  // Relays and Arduinos announce what they stream only once connected.
+  if (channels.length === 0) {
+    return (
+      <p className="m-0">
+        Connect to a device to read its outputs.
+        {blockInputs(source.block).some((input) => input.device === "arduino") && (
+          <>
+            {" "}
+            Use our{" "}
+            <a href="https://github.com/mindhiveproject/yq-arduino" target="_blank" rel="noreferrer">
+              yq-arduino package
+            </a>{" "}
+            on your board.
+          </>
+        )}
+      </p>
+    );
+  }
 
   return (
     <div className="d-flex flex-wrap gap-2">
