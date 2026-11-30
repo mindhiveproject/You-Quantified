@@ -1,0 +1,85 @@
+"frontend/src/components/visuals/dashboard/data mappings/dropdown_menu.js"
+  s_63c85af80270d9::t_3302700546c423 180,182,192,203
+frontend/src/App.scss
+  s_63c85af80270d9::t_a8813ea1c5d297 6-7
+frontend/src/components/visuals/dashboard/popup.js
+  s_63c85af80270d9::t_3302700546c423 56
+frontend/src/components/profile/main.js
+  s_63c85af80270d9::t_3302700546c423 34
+frontend/src/components/visuals/new-ai/components/editor/RightPannel.js
+  s_63c85af80270d9::t_3302700546c423 85,98,110,119
+frontend/src/components/visuals/new-ai/components/ui/HistoryButton.js
+  s_63c85af80270d9::t_3302700546c423 48,55,63,72
+frontend/src/components/home/main.js
+  s_63c85af80270d9::t_214781e9a13100 4,7-9,53-60,62-71
+  s_63c85af80270d9::t_743ae0839e175b 95-140,142-150,152-153,155-165,167-168
+  s_63c85af80270d9::t_34e5fafe3d6170 61
+frontend/src/components/visuals/dashboard/code/extensions_modal.js
+  s_63c85af80270d9::t_3302700546c423 45,63-64,70,84,107
+frontend/src/components/visuals/menu/menu.js
+  s_63c85af80270d9::t_3302700546c423 79,88
+frontend/src/components/visuals/new-ai/components/AIInputBox.js
+  s_63c85af80270d9::t_3302700546c423 99
+frontend/src/components/visuals/new-ai/components/references/AdditionalReference.js
+  s_63c85af80270d9::t_3302700546c423 15
+frontend/src/components/visuals/new-ai/components/ui/AIExpandButton.js
+  s_63c85af80270d9::t_3302700546c423 16
+frontend/src/components/visuals/new-ai/components/chat/UserMessage.js
+  s_63c85af80270d9::t_3302700546c423 29
+frontend/src/components/visuals/dashboard/code/code_editor.js
+  s_63c85af80270d9::t_3302700546c423 125,132,398,422,431,441,499-500,511
+  s_63c85af80270d9::t_67ffc95cc13b32 3,35-36
+frontend/src/components/visuals/menu/viscards.js
+  s_63c85af80270d9::t_3302700546c423 55
+frontend/public/index.html
+  s_63c85af80270d9::t_7eff8c15e19613 32-34,37-38
+  s_63c85af80270d9::t_34e5fafe3d6170 31,35-36
+frontend/src/scss/theme.scss
+  s_63c85af80270d9::t_61643cc2b7d27f 1-46
+frontend/src/components/visuals/new-ai/components/references/DisplayVisResult.js
+  s_63c85af80270d9::t_3302700546c423 38
+frontend/src/components/visuals/new-ai/main.js
+  s_63c85af80270d9::t_3302700546c423 178,182,193,197,207,215,269
+frontend/src/components/visuals/new-ai/components/chat/SyntaxMarkDown.js
+  s_63c85af80270d9::t_daee5a8d4d9c20 4,6,15-16,26
+frontend/src/components/profile/Friends/main.js
+  s_63c85af80270d9::t_3302700546c423 29
+frontend/src/scss/custom.scss
+  s_63c85af80270d9::t_a8813ea1c5d297 1659-1661,1673,1679,1728
+  s_63c85af80270d9::t_6ac0324dc24646 168,172,187,200,204-205,209,271,310-312,315,333,352,448,717,1301,1409-1411,1437-1439,1445,1449-1450,1465,1467,1509-1510,1521-1522,1528-1529,1546-1547,1564-1565,1600,1603,1611,1620,1632-1633,1645-1647,1667-1668,1738-1739,1757,1773-1774,1777,1791,1793,1820-1821,1823,1834-1835,1858,1872,1876,1880,1914,1925,1929,2043,2055,2060,2115,2119,2123
+  s_63c85af80270d9::t_1e86f79e595ba6 57,87-96,98,101-117,119-132,152,2174-2175
+  s_63c85af80270d9::t_320bc3db8a41e2 118,133,182-183,210,236-237,257,267,275,290-291,307,382-384,480-481,543-544,626,652,657,670,702,707,749,777,781,785,830,849-850,903,908,932,946,995,1017,1022,1033,1062,1074,1099,1125,1127,1155,1201,1206,1216,1254,1270,1273-1275,1282,1296-1297,1318,1323-1324,1978,1994,2026,2033,2052,2135-2136
+  s_63c85af80270d9::t_7eff8c15e19613 97
+  s_33c045693f814c::t_94f925028eaeb4 1306,1328-1329,1331-1332
+frontend/src/components/visuals/new-ai/components/references/ReferenceVisualModal.js
+  s_63c85af80270d9::t_3302700546c423 68
+frontend/src/utility/theme.js
+  s_63c85af80270d9::t_34e5fafe3d6170 5-6,12,15-19,21-25
+  s_63c85af80270d9::t_7eff8c15e19613 1-4,7-11,13-14,20,26-36
+frontend/src/components/visuals/new-ai/components/references/ReferenceVisualButton.js
+  s_63c85af80270d9::t_3302700546c423 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cd706449c128d1a0553d0948db435bff37cc060e",
+  "prompts": {},
+  "sessions": {
+    "s_33c045693f814c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d07ddc79-026b-4bce-9042-f47476917af7",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    },
+    "s_63c85af80270d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4991da1-9eec-4d30-8a70-4e45fd7eeed8",
+        "model": "unknown"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
