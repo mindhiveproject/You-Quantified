@@ -1,0 +1,22 @@
+frontend/src/devices/runtime.js
+  s_e550bb1e532df9::t_054e3ca31d9ace 42-43,96
+"frontend/src/components/visuals/dashboard/data sources/source_card.js"
+  s_e550bb1e532df9::t_054e3ca31d9ace 143,206-236
+  s_e550bb1e532df9::t_8ed61d21f23028 237-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "41787e15e55afed1d5a0687ffdfe58863b04dca0",
+  "prompts": {},
+  "sessions": {
+    "s_e550bb1e532df9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f7321637-e8d2-46f3-918e-def114ee9039",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
