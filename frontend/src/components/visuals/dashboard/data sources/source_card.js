@@ -181,7 +181,7 @@ function LinkSetting({ source, input, isEditable }) {
   if (input.device === "arduino") {
     return (
       <select
-        className="form-select form-select-sm"
+        className="form-select"
         aria-label={`How ${input.label} is connected`}
         value={options.link ?? "serial"}
         onChange={(event) => patch({ link: event.target.value })}

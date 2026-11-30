@@ -26,6 +26,23 @@ export const KIND_LABELS = {
 
 const toNumber = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
+/** How many channels a stream feeds a type: one for a number, one per axis for a vector. Nothing else takes one. */
+export const streamSize = (type) => (type === "number" ? 1 : VECTOR_SIZES[type]);
+
+/**
+ * The points of an output (`Pipeline.describe()`: a set of channels that belong
+ * together, like one landmark's x, y and z) that a vector of `type` can read. A
+ * point with more channels than the vector has axes still fits and feeds its
+ * first ones: a 2D vector takes a landmark's x and y. Each comes back with
+ * exactly the indices the vector reads.
+ */
+export function pointsFor(points, type) {
+  const size = VECTOR_SIZES[type];
+  return (points || [])
+    .filter((point) => point.indices.length >= size)
+    .map((point) => ({ ...point, indices: point.indices.slice(0, size) }));
+}
+
 /**
  * Brings what a sketch passed to `yq.declareParameters` into one of the kinds
  * above, each with a default that fits it. Older spellings are read rather than

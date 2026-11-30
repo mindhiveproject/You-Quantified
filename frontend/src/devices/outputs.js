@@ -6,7 +6,7 @@
 // hand-written alongside the graph. Same helpers as MindHive's
 // lib/yqOutputs.js, since both read the same blocks.
 //
-// An output is `{ node, stream?, modality, valueType, samplingRate?, channels }`.
+// An output is `{ node, stream?, modality, valueType, samplingRate?, points?, channels }`.
 // It is matched to packets by node and stream name rather than by stream ID,
 // because a stream ID starts with the connected device's own runtime ID
 // ("Muse-1A2B:eeg:raw"), which nobody can know before it connects.
@@ -75,6 +75,8 @@ export function outputsFrom(graph, description) {
       modality: modalityOf(entry.streamID),
       valueType: "numeric",
       ...(entry.samplingRate ? { samplingRate: entry.samplingRate } : {}),
+      // A point stream's landmarks, each with the channels of its components.
+      ...(entry.points ? { points: entry.points } : {}),
       channels: entry.channels.map((channel, index) => ({
         index: channel.index ?? index,
         label: channel.label ?? `Channel ${index + 1}`,

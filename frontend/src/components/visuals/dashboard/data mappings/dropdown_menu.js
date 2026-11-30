@@ -2,13 +2,15 @@ import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import PopupButton from "../popup";
 import { useSourceOutputs } from "../../../../devices/runtime";
-import { channelKey } from "../../../../devices/outputs";
+import { channelKey, outputKey } from "../../../../devices/outputs";
 import { channelLabel } from "../../../../devices/mappings";
+import { pointsFor } from "../../sketch/parameterTypes";
 
 // The streams a parameter can be mapped to: the outputs of the sources linked
 // to the visual, which are listed whether or not they are connected, and any
-// recordings that were loaded.
-export function ParameterDropDown({ parameter, dataMappings, changeSource, sources }) {
+// recordings that were loaded. A number reads a channel; a vector reads a point
+// (a landmark's x, y and z), which recordings don't have.
+export function ParameterDropDown({ parameter, type, dataMappings, changeSource, sources }) {
   const mapping = dataMappings[parameter.name];
   const isManual = mapping === "Manual";
   const source = isManual ? undefined : sources.find(({ id }) => id === mapping[0]);
@@ -46,6 +48,7 @@ export function ParameterDropDown({ parameter, dataMappings, changeSource, sourc
       >
         {(close) => (
           <MappingModal
+            type={type}
             mapping={mapping}
             sources={sources}
             selectNewSource={(sourceName) => selectNewSource(sourceName, close)}
@@ -68,7 +71,7 @@ function MappedLabel({ source, mapping }) {
   );
 }
 
-function MappingModal({ mapping, sources, selectNewSource }) {
+function MappingModal({ type, mapping, sources, selectNewSource }) {
   const [filter, setFilter] = useState("");
   const lowerFilter = filter.toLowerCase();
   const isManual = mapping === "Manual";
@@ -77,7 +80,7 @@ function MappingModal({ mapping, sources, selectNewSource }) {
   const deviceMeta = useSelector((state) => state.deviceMeta);
   const dataStream = useSelector((state) => state.dataStream);
   const recordings = Object.keys(deviceMeta)
-    .filter((id) => "playing" in deviceMeta[id])
+    .filter((id) => type === "number" && "playing" in deviceMeta[id])
     .map((id) => ({
       id,
       keys: Object.keys(dataStream[id] ?? {}).filter((key) => key !== "timestamp"),
@@ -115,6 +118,7 @@ function MappingModal({ mapping, sources, selectNewSource }) {
         {sources.map((source) => (
           <SourceStreams
             key={source.id}
+            type={type}
             source={source}
             matches={matches}
             mapping={mapping}
@@ -142,26 +146,34 @@ function MappingModal({ mapping, sources, selectNewSource }) {
   );
 }
 
-// A linked source and its outputs' channels. The source says when it isn't
-// connected, since what it will send is still listed.
-function SourceStreams({ source, matches, mapping, selectNewSource }) {
+// A linked source and its outputs' channels, or for a vector their points. The
+// source says when it isn't connected, since what it will send is still listed.
+function SourceStreams({ type, source, matches, mapping, selectNewSource }) {
   const outputs = useSourceOutputs(source);
   const connected = useSelector((state) => state.deviceMeta[source.id]?.connected);
   const name = source.label || source.block.title;
+  const isVector = type !== "number";
 
-  const choices = outputs
-    .flatMap((output) =>
-      output.channels.map((channel) => ({
-        label: channel.label,
-        key: channelKey(output, channel.index),
-      })),
-    )
-    .filter(({ label }) => matches(label, name));
+  const all = outputs.flatMap((output) =>
+    isVector
+      ? pointsFor(output.points, type).map((point) => ({
+          label: point.label,
+          key: `${outputKey(output)}::${point.indices.join()}`,
+        }))
+      : output.channels.map((channel) => ({
+          label: channel.label,
+          key: channelKey(output, channel.index),
+        })),
+  );
+  const choices = all.filter(({ label }) => matches(label, name));
   // A search only shows the sources it finds something in.
   if (choices.length === 0 && !matches(name)) return null;
 
   return (
     <StreamGroup name={name} note={connected ? null : "(Not connected)"}>
+      {isVector && all.length === 0 && (
+        <small className="text-body-secondary">No grouped outputs to map to a vector.</small>
+      )}
       {choices.map(({ label, key }) => (
         <StreamButton
           key={key}

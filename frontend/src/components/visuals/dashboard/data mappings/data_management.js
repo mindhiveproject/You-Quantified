@@ -4,7 +4,8 @@ import PopupButton from "../popup";
 import { DataManualSlider, DataAutoSlider } from "./sliders";
 import { ParameterDropDown } from "./dropdown_menu";
 import { selectDataMappings } from "../../utility/selectors";
-import { toSaved } from "../../../../devices/mappings";
+import { streamKeys, toSaved } from "../../../../devices/mappings";
+import { streamSize } from "../../sketch/parameterTypes";
 
 // Fix the problem where data doesn't get auto mapped when you enter
 // Change the buffer length in the auto slider
@@ -55,17 +56,15 @@ function DataCard({
 
   const mapping = dataMappings[visParameter.name];
   const isMapped = mapping !== "Manual";
-  // Only a number takes the values of a stream.
-  const isNumber = useSelector(
-    (state) => (state.declared[visParameter.name]?.type ?? "number") === "number",
-  );
+  // Only a number or a vector takes the values of a stream.
+  const type = useSelector((state) => state.declared[visParameter.name]?.type ?? "number");
   // A device that dropped keeps its last values in the stream, so its
-  // connection has to be checked too.
+  // connection has to be checked too. A vector streams once every axis has a value.
   const isStreaming = useSelector(
     (state) =>
       isMapped &&
       state.deviceMeta[mapping[0]]?.connected &&
-      state.dataStream?.[mapping[0]]?.[mapping[1]] !== undefined,
+      streamKeys(mapping[1]).every((key) => state.dataStream?.[mapping[0]]?.[key] !== undefined),
   );
   const status = !isMapped ? "unmapped" : isStreaming ? "streaming" : "disconnected";
 
@@ -126,10 +125,11 @@ function DataCard({
         </div>
       </div>
       <div className="d-flex flex-shrink-0">
-        {isNumber && (
+        {streamSize(type) && (
           <ParameterDropDown
             changeSource={changeSource}
             parameter={visParameter}
+            type={type}
             dataMappings={dataMappings}
             sources={sources}
           />

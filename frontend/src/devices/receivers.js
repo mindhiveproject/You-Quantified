@@ -63,6 +63,30 @@ export async function createReceiver(input, binding, { videoElement } = {}) {
 // Every receiver connects with no arguments; EMOTIV subscribes to raw EEG and
 // motion by default, and band power is derived by the graph, as for Muse.
 export async function connectReceiver(receiverType, receiver) {
+  if (!CAMERA_RECEIVERS.has(receiverType)) return start(receiver);
+  await withoutAmdLoader(() => start(receiver));
+}
+
+async function start(receiver) {
   await receiver.connect();
   await receiver.startStream?.();
+}
+
+// MediaPipe loads its wasm glue as a plain <script>, which registers itself
+// with `define` when a global AMD loader exists. The Monaco editor installs
+// one, and it rejects the second such script ("Can only have one anonymous
+// define call per script file"), so a second camera receiver would fail.
+// Hide the loader while MediaPipe loads; several receivers may overlap.
+let amdHolds = 0;
+let amdDefine;
+async function withoutAmdLoader(run) {
+  if (amdHolds++ === 0) {
+    amdDefine = window.define;
+    window.define = undefined;
+  }
+  try {
+    await run();
+  } finally {
+    if (--amdHolds === 0) window.define = amdDefine;
+  }
 }

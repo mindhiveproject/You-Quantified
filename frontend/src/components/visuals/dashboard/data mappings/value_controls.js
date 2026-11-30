@@ -23,7 +23,7 @@ function NumberInput({ value, onChange, ...props }) {
   );
 }
 
-const AXES = ["x", "y", "z"];
+export const AXES = ["x", "y", "z"];
 
 // The box on a parameter's card that shows its value and takes a new one: one
 // control per type.

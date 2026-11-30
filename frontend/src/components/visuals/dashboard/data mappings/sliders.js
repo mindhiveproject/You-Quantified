@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import PopupButton from "../popup";
-import { ValueBox, ValueSliders } from "./value_controls";
+import { AXES, ValueBox, ValueSliders } from "./value_controls";
 import { selectParamValues } from "../../utility/selectors";
+import { streamKeys } from "../../../../devices/mappings";
 import { KIND_LABELS, normalizeDeclarations, retype } from "../../sketch/parameterTypes";
 
 // What a parameter is until its sketch declares it.
@@ -82,22 +83,24 @@ function normalizeValue(value, min, max) {
 export function DataAutoSlider({ dataMappings, parameter, custom, saveScaling }) {
   // This is the card's control when the parameter is connected to a stream. It
   // sets the range the stream's values are rescaled from, and fills the
-  // parameter with them.
+  // parameter with them: a number, or for a vector one value per axis.
 
-  const stream = useSelector((state) => state.dataStream);
   const select = dataMappings[parameter];
+  const keys = streamKeys(select[1]);
+  const isVector = keys.length > 1;
 
-  const lastValidSource = useRef(undefined);
+  // Shallow-compared, so it is the same array until a value in it changes.
+  const received = useSelector(
+    (state) => keys.map((key) => state.dataStream?.[select[0]]?.[key]),
+    shallowEqual,
+  );
 
-  const currentSource = stream?.[select[0]]?.[select[1]];
-
-  useEffect(() => {
-    if (currentSource !== undefined) {
-      lastValidSource.current = currentSource;
-    }
-  }, [currentSource]);
-
-  const source = currentSource !== undefined ? currentSource : lastValidSource.current ?? 0;
+  // A channel that has sent nothing, or whose device dropped, keeps its last value.
+  const lastValid = useRef([]);
+  const source = useMemo(() => {
+    lastValid.current = received.map((value, i) => value ?? lastValid.current[i] ?? 0);
+    return lastValid.current;
+  }, [received]);
 
   const { normalize, rangeOverride } = useSelector((state) => state.params[parameter]);
   const declaration = useSelector((state) => state.declared[parameter]) ?? UNDECLARED;
@@ -108,12 +111,12 @@ export function DataAutoSlider({ dataMappings, parameter, custom, saveScaling })
 
   // This function is one of the most important functions since it updates the parameters
   useEffect(() => {
+    const values = source.map((value) =>
+      normalize && min !== max ? normalizeValue(value, min, max) : value,
+    );
     dispatch({
       type: "params/update",
-      payload: {
-        name: parameter,
-        value: normalize && min !== max ? normalizeValue(source, min, max) : source,
-      },
+      payload: { name: parameter, value: isVector ? values : values[0] },
     });
   }, [source, normalize, min, max]);
 
@@ -126,10 +129,10 @@ export function DataAutoSlider({ dataMappings, parameter, custom, saveScaling })
   const [autoRanging, setAutoRanging] = useState(false);
   const AUTO_SET_DELAY = 3000; // Delay for autoset in milliseconds
 
-  // The values seen while the range is being measured.
+  // The values seen while the range is being measured, of every axis together.
   const bufferRef = useRef([]);
   useEffect(() => {
-    if (autoRanging) bufferRef.current.push(source);
+    if (autoRanging) bufferRef.current.push(...source);
   }, [source]);
 
   // Measures the range from what the stream sends for a few seconds
@@ -153,10 +156,12 @@ export function DataAutoSlider({ dataMappings, parameter, custom, saveScaling })
 
   return (
     <div className="d-flex">
-      <label className="value-box readonly">
-        <small>Value</small>
-        <input type="text" value={Math.round(source * 1000) / 1000} readOnly />
-      </label>
+      {source.map((value, index) => (
+        <label key={index} className="value-box readonly">
+          <small>{isVector ? AXES[index].toUpperCase() : "Value"}</small>
+          <input type="text" value={round(value)} readOnly />
+        </label>
+      ))}
       <PopupButton
         end
         buttonClass="btn btn-dark btn-60 square"

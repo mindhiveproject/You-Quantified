@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { fromSaved } from "../devices/mappings";
+import { fitsType, fromSaved } from "../devices/mappings";
 
 const initialState = {
   params: {},
@@ -65,11 +65,11 @@ function rootReducer(state = initialState, action) {
       const params = { ...state.params };
       for (const [name, { type }] of Object.entries(action.payload)) {
         if (!(name in params)) continue;
-        // A new default replaces a value set by hand, and only a number can be fed by a stream.
-        if (type !== "number") {
+        // A new default replaces a value set by hand, and a stream only keeps
+        // feeding a type that takes as many channels as it maps.
+        const { mapping } = params[name];
+        if (mapping === "Manual" || !fitsType(mapping, type)) {
           params[name] = { ...params[name], mapping: "Manual", value: undefined };
-        } else if (params[name].mapping === "Manual") {
-          params[name] = { ...params[name], value: undefined };
         }
       }
       return { ...state, declared: { ...state.declared, ...action.payload }, params };
