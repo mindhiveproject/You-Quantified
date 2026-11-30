@@ -42,7 +42,7 @@ export function ExtensionsModal({ setShowExtensions, setExtensions, extensions }
     <div>
       <div className="d-flex justify-content-end mt-n3">
         <button
-          className="btn btn-link text-light p-0"
+          className="btn btn-link text-body p-0"
           onClick={() => setShowExtensions(false)}
           aria-label="Close modal"
         >
@@ -60,14 +60,14 @@ export function ExtensionsModal({ setShowExtensions, setExtensions, extensions }
             />
           ))}
           {newExtensionStatus === "loading" && (
-            <li className="list-group-item d-flex justify-content-between w-100 bg-transparent border-0 text-light ps-1 pe-1">
-              <div className="spinner-grow text-light" role="status">
+            <li className="list-group-item d-flex justify-content-between w-100 bg-transparent border-0 text-body ps-1 pe-1">
+              <div className="spinner-grow text-body" role="status">
                 <span className="visually-hidden">Loading...</span>
               </div>
             </li>
           )}
           {newExtensionStatus === "error" && (
-            <li className="list-group-item d-flex justify-content-between w-100 bg-transparent border-0 text-light ps-1 pe-1">
+            <li className="list-group-item d-flex justify-content-between w-100 bg-transparent border-0 text-body ps-1 pe-1">
               <span className="text-danger">Error adding the extension!</span>
             </li>
           )}
@@ -81,7 +81,7 @@ export function ExtensionsModal({ setShowExtensions, setExtensions, extensions }
             aria-label="Add new extensions"
           />
           <button
-            className="btn btn-secondary text-dark border-grey btn-outline-light"
+            className="btn btn-secondary border-grey btn-outline-dark"
             type="submit"
           >
             +
@@ -104,7 +104,7 @@ function ExtensionDisplayItem({ extensionInfo, deleteExtension }) {
   console.log(extensionInfo);
 
   return (
-    <li className="list-group-item d-flex justify-content-between w-100 bg-transparent border-0 text-light ps-1 pe-1">
+    <li className="list-group-item d-flex justify-content-between w-100 bg-transparent border-0 text-body ps-1 pe-1">
       <div className="d-flex justify-content-start overflow-hidden h-100 w-100">
         <span className=" me-2">{extensionInfo.username}</span>
         <span className="pe-1 truncate-text align-self-start">

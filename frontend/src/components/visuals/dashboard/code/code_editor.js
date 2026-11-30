@@ -1,5 +1,6 @@
 import Editor from "@monaco-editor/react";
 import downloadCode from "../../../../utility/code_download";
+import { useTheme } from "../../../../utility/theme";
 import { useOutsideAlerter } from "../../../../utility/outsideClickDetection";
 import { useState, useRef, useEffect } from "react";
 import { ExtensionsModal } from "./extensions_modal";
@@ -31,6 +32,8 @@ const extensionOf = (name) => name.slice(name.lastIndexOf("."));
 // is shown read-only instead.
 export function CodeEditor({ text, content, language, isEditable }) {
   const monacoLanguage = MONACO_LANGUAGES[language] ?? language;
+  const [theme] = useTheme();
+  const editorTheme = theme === "dark" ? "vs-dark" : "light";
   const settings = {
     minimap: {
       enabled: false,
@@ -119,14 +122,14 @@ export function CodeEditor({ text, content, language, isEditable }) {
 
   if (!text) {
     return (
-      <Editor theme="vs-dark" defaultLanguage={monacoLanguage} value={content} options={settings} />
+      <Editor theme={editorTheme} defaultLanguage={monacoLanguage} value={content} options={settings} />
     );
   }
 
   return (
     <Editor
       onMount={handleMount}
-      theme="vs-dark"
+      theme={editorTheme}
       defaultLanguage={monacoLanguage}
       options={settings}
     />
@@ -392,7 +395,7 @@ function FilePopup({
         <span className="input-group-text">{extension}</span>
       </div>
       <div className="d-flex gap-2">
-        <button type="button" className="btn btn-outline-light btn-48 px-4" onClick={onCancel}>
+        <button type="button" className="btn btn-outline-dark btn-48 px-4" onClick={onCancel}>
           Cancel
         </button>
         <button
@@ -416,7 +419,7 @@ function ErrorsModal({ setShowErrors, errors, setErrors }) {
         <div>
           {errors.length > 0 && (
             <button
-              className="btn text-light btn-link p-0 me-2"
+              className="btn text-body btn-link p-0 me-2"
               onClick={() => setErrors([])}
               aria-label="Clear errors"
               title="Clear"
@@ -425,7 +428,7 @@ function ErrorsModal({ setShowErrors, errors, setErrors }) {
             </button>
           )}
           <button
-            className="btn text-light btn-link p-0"
+            className="btn text-body btn-link p-0"
             onClick={() => setShowErrors(false)}
             aria-label="Close modal"
           >
@@ -435,7 +438,7 @@ function ErrorsModal({ setShowErrors, errors, setErrors }) {
       </div>
       <div className="mt-2" style={{ maxHeight: "300px", overflowY: "auto" }}>
         {errors.length === 0 ? (
-          <p className="text-light">No logs</p>
+          <p className="text-body">No logs</p>
         ) : (
           <div className="d-flex flex-column gap-1">
             {errors.toReversed().map((log, index) => (
@@ -493,8 +496,8 @@ function LogItem({ log }) {
             </div>
             {errorStack && (
               <details className="mt-1">
-                <summary className="text-white small">Stack trace</summary>
-                <pre className="text-white mt-1 mb-0 small">{errorStack}</pre>
+                <summary className="text-body small">Stack trace</summary>
+                <pre className="text-body mt-1 mb-0 small">{errorStack}</pre>
               </details>
             )}
           </div>
@@ -505,7 +508,7 @@ function LogItem({ log }) {
 
   const logMessage = log?.message || String(log);
   return (
-    <div className="text-light small py-1 d-flex align-items-start">
+    <div className="text-body small py-1 d-flex align-items-start">
       <span
         className="material-symbols-outlined me-2"
         style={{ fontSize: "16px" }}

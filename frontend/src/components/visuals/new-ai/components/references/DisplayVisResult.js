@@ -35,7 +35,7 @@ function DisplayVisResult({
 
   return (
     <button
-      className="btn btn-outline-light btn-hover-primary bg-gray-800 w-100 text-white p-0 mb-1 text-start"
+      className="btn btn-outline-dark btn-hover-primary bg-gray-800 w-100 text-body p-0 mb-1 text-start"
       onClick={handleClick}
       disabled={hasBeenAdded}
     >

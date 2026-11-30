@@ -28,6 +28,14 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>YouQuantified</title>
+    <!-- Sets the theme before the page paints, so dark mode doesn't flash light: the saved choice, else the system's. -->
+    <script>
+      document.documentElement.setAttribute(
+        "data-bs-theme",
+        localStorage.getItem("yq-theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      );
+    </script>
   </head>
   <body>
     

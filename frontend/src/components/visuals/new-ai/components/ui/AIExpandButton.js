@@ -13,7 +13,7 @@ import useMeasure from "react-use-measure";
  * @param {string} props.className - Additional CSS classes
  * @param {boolean} props.active - Whether the button is in active state
  */
-function AIExpandButton({ icon, text, onClick, className = "btn-outline-light", active, triggerHover = true }) {
+function AIExpandButton({ icon, text, onClick, className = "btn-outline-dark", active, triggerHover = true }) {
   const [isHovering, setIsHovering] = useState(false);
   const [ref, { width }] = useMeasure();
 

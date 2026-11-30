@@ -26,7 +26,7 @@ function UserMessage({ message, isLoading = false, addRefNumber }) {
       <div className="position-relative w-70">
         <div
           className={`position-relative p-2 bg-gray-800 me-1px z-3 ${
-            isLoading ? "border border-primary" : "border border-white"
+            isLoading ? "border border-primary" : "border border-dark"
           }`}
         >
           <p className="p-0 m-0">{displayMessage}</p>

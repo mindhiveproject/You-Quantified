@@ -31,7 +31,7 @@ export function User() {
           <div className="d-flex w-100 h-100 justify-content-center mt-3">
             <Link
               to={`/login?user=${userID}`}
-              className="btn btn-primary btn-outline-dark text-light me-3"
+              className="btn btn-primary btn-outline-dark me-3"
             >
               Log In
             </Link>

@@ -32,7 +32,7 @@ function ReferenceVisualButton({ addReference, additionalReferences }) {
       {showModal && (
         <div
           className={clsx(
-            "bg-black border-light",
+            "bg-body border-dark",
             "position-absolute w-300px z-3",
             {
               "popup-bottom": position === "bottom",

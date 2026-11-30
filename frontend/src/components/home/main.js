@@ -1,8 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react"
+import { useTheme } from "../../utility/theme";
 
 export default function HomePage() {
+  const [theme, toggleTheme] = useTheme();
+  const nextTheme = theme === "dark" ? "light" : "dark";
+
   return (
     <div>
       <div className="row h-95 align-items-center">
@@ -46,13 +50,25 @@ export default function HomePage() {
         animate="visible"
         transition={{ delay: 1, duration: 0.8, type: "tween" }}
       >
-        <a
-          className="btn btn-primary btn-outline-dark btn-square text-light"
-          href="https://github.com/esromerog/You-Quantified"
-          target="_blank"
-        >
-          <i className="bi bi-github h5 margin-auto"></i>
-        </a>
+        <div className="d-flex gap-2">
+          <button
+            className="btn btn-outline-dark btn-square"
+            title={`Switch to ${nextTheme} mode`}
+            aria-label={`Switch to ${nextTheme} mode`}
+            onClick={toggleTheme}
+          >
+            <span className="material-symbols-outlined align-middle">
+              {`${nextTheme}_mode`}
+            </span>
+          </button>
+          <a
+            className="btn btn-primary btn-outline-dark btn-square"
+            href="https://github.com/esromerog/You-Quantified"
+            target="_blank"
+          >
+            <i className="bi bi-github h5 margin-auto"></i>
+          </a>
+        </div>
       </motion.div>
     </div>
   );
@@ -76,66 +92,79 @@ function Reveal({ children }) {
   );
 }
 
-function HomeAnimations() {
-  const draw = {
-    hidden: { pathLength: 0, opacity: 0 },
-    visible: (i) => {
-      //const delay = 1 + i * 0.5;
-      const delay = 1;
-      return {
-        pathLength: 1,
-        opacity: 1,
-        transition: {
-          pathLength: { delay, type: "spring", duration: 1.5, bounce: 0 },
-          opacity: { delay, duration: 0.01 },
-        },
-      };
+// The lines around the buttons, drawn in from one end each. They are divs rather
+// than SVG lines because only CSS, not SVG coordinate attributes, takes calc()
+// in every browser.
+const LINES = [
+  {
+    axis: "scaleY",
+    origin: "top",
+    position: {
+      left: "calc(50vw + 31rem - 5px)",
+      top: 0,
+      width: 1,
+      height: "calc(50% + 1.5rem + 1px)",
     },
-  };
+  },
+  {
+    axis: "scaleX",
+    origin: "left",
+    position: {
+      left: "52vw",
+      top: "calc(50% + 1.5rem)",
+      width: "48vw",
+      height: 1,
+    },
+  },
+  {
+    axis: "scaleX",
+    origin: "right",
+    position: {
+      left: "calc(100vw - 3rem - 50px)",
+      top: "calc(100vh - 60px - 3rem - 0.5px)",
+      width: "calc(3rem + 50px)",
+      height: 1,
+    },
+  },
+  {
+    axis: "scaleY",
+    origin: "bottom",
+    position: {
+      left: "calc(100vw - 3rem - 0.5px)",
+      top: "calc(100vh - 110px - 3rem)",
+      width: 1,
+      height: "calc(110px + 3rem)",
+    },
+  },
+];
+
+function HomeAnimations() {
+  const draw = (axis) => ({
+    hidden: { [axis]: 0, opacity: 0 },
+    visible: {
+      [axis]: 1,
+      opacity: 1,
+      transition: {
+        [axis]: { delay: 1, type: "spring", duration: 1.5, bounce: 0 },
+        opacity: { delay: 1, duration: 0.01 },
+      },
+    },
+  });
+
   return (
-    <div className="main-background d-md-none d-lg-block">
-      <motion.svg width="100%" height="100%" initial="hidden" animate="visible">
-        <motion.line
-          x1="calc(50vw + 31rem - 4.5px)"
-          y1="0%"
-          x2="calc(50vw + 31rem - 4.5px)"
-          y2="calc(50% + 1.5rem + 1px)"
-          stroke="#1A1A1A"
-          strokeWidth={1}
-          variants={draw}
-          custom={2}
+    <motion.div
+      className="main-background overflow-hidden d-md-none d-lg-block"
+      initial="hidden"
+      animate="visible"
+    >
+      {LINES.map(({ axis, origin, position }, i) => (
+        <motion.div
+          key={i}
+          className="position-absolute"
+          style={{ ...position, transformOrigin: origin, backgroundColor: "var(--yq-fg)" }}
+          variants={draw(axis)}
         />
-        <motion.line
-          x1="52vw"
-          y1="calc(50% + 1.5rem + 0.5px)"
-          x2="100vw"
-          y2="calc(50% + 1.5rem + 0.5px)"
-          stroke="#1A1A1A"
-          strokeWidth={1}
-          variants={draw}
-          custom={2}
-        />
-        <motion.line
-          x1="100vw"
-          y1="calc(100vh - 60px - 3rem)"
-          x2="calc(100vw - 3rem - 50px)"
-          y2="calc(100vh - 60px - 3rem)"
-          stroke="#1A1A1A"
-          strokeWidth={1}
-          variants={draw}
-          custom={2}
-        />
-        <motion.line
-          x1="calc(100vw - 3rem)"
-          y1="100vh"
-          x2="calc(100vw - 3rem)"
-          y2="calc(100vh - 110px - 3rem)"
-          stroke="#1A1A1A"
-          strokeWidth={1}
-          variants={draw}
-          custom={2}
-        />
-      </motion.svg>
-    </div>
+      ))}
+    </motion.div>
   );
 }

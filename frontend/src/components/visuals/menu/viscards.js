@@ -52,7 +52,7 @@ export function ImageCard({
       <Link
         to={`/visuals/${visID}`}
         // onClick={() => dispatch({ type: "params/load", payload: visSource })}
-        className="rounded-0 text-decoration-none text-dark w-100"
+        className="rounded-0 text-decoration-none text-body w-100"
         key={visID}
       >
         {cover?.url && showImage && (

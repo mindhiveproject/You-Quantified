@@ -177,9 +177,9 @@ function SourceStreams({ source, matches, mapping, selectNewSource }) {
 function StreamGroup({ name, note, children }) {
   return (
     <div className="mt-2">
-      <div className="pb-1 mb-1" style={{ borderBottom: "1px solid rgba(0,0,0,0.15)" }}>
+      <div className="pb-1 mb-1" style={{ borderBottom: "1px solid var(--yq-gray-300)" }}>
         <strong>{name}</strong>
-        {note && <span className="text-black-50"> {note}</span>}
+        {note && <span className="text-body-secondary"> {note}</span>}
       </div>
       {children}
     </div>
@@ -189,7 +189,7 @@ function StreamGroup({ name, note, children }) {
 function StreamButton({ label, active, onClick }) {
   return (
     <button
-      className={`btn btn-sm text-start w-100 ${active ? "text-primary" : "text-dark"}`}
+      className={`btn btn-sm text-start w-100 ${active ? "text-primary" : "text-body"}`}
       onClick={onClick}
     >
       {label}
@@ -200,7 +200,7 @@ function StreamButton({ label, active, onClick }) {
 function ManualButton({ isManual, selectNewSource, mt }) {
   return (
     <button
-      className={`btn btn-sm text-start w-100 ${mt ? "mt-2" : ""} ${isManual ? "text-primary" : "text-dark"}`}
+      className={`btn btn-sm text-start w-100 ${mt ? "mt-2" : ""} ${isManual ? "text-primary" : "text-body"}`}
       onClick={() => selectNewSource("Manual")}
     >
       Manual

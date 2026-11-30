@@ -82,7 +82,7 @@ function RightPannel({ visualMetaAI, isLoading, isVerifying, setError }) {
             text="Code"
             onClick={() => setCurrentTab("code")}
             className={clsx(
-              isLoading ? "btn-outline-primary" : "btn-outline-light"
+              isLoading ? "btn-outline-primary" : "btn-outline-dark"
             )}
             active={currentTab === "code"}
             triggerHover={false}
@@ -95,7 +95,7 @@ function RightPannel({ visualMetaAI, isLoading, isVerifying, setError }) {
               text="Dashboard"
               onClick={() => setCurrentTab("dashboard")}
               className={clsx(
-                isLoading ? "btn-outline-primary" : "btn-outline-light"
+                isLoading ? "btn-outline-primary" : "btn-outline-dark"
               )}
               active={currentTab === "dashboard"}
               triggerHover={false}
@@ -107,7 +107,7 @@ function RightPannel({ visualMetaAI, isLoading, isVerifying, setError }) {
           text="Preview"
           onClick={() => setCurrentTab("preview")}
           className={clsx(
-            isVerifying ? "btn-outline-primary" : "btn-outline-light"
+            isVerifying ? "btn-outline-primary" : "btn-outline-dark"
           )}
           active={currentTab === "preview"}
           triggerHover={false}
@@ -116,7 +116,7 @@ function RightPannel({ visualMetaAI, isLoading, isVerifying, setError }) {
       <div
         className={clsx(
           "w-100 h-100 position-relative",
-          "bg-gray-500 text-white",
+          "bg-gray-500 text-body",
           "border border-primary"
         )}
       >

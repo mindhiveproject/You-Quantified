@@ -53,7 +53,7 @@ export default function PopupButton({
             <h4 className={subtitle ? "mb-1" : "mb-3"}>{heading}</h4>
             <button
               type="button"
-              className="btn btn-link text-dark p-0 position-absolute lh-1"
+              className="btn btn-link text-body p-0 position-absolute lh-1"
               style={{ top: 16, right: 16 }}
               onClick={close}
               aria-label="Close"

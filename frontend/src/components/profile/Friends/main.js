@@ -26,7 +26,7 @@ function FriendUserPage({ userData, currentUser }) {
 
   return (
     <div className="h-100 center-margin overflow-scroll disable-scrollbar">
-      <div className="align-items-start mb-4 sticky-top bg-white pb-2 z-1 pt-2">
+      <div className="align-items-start mb-4 sticky-top bg-body pb-2 z-1 pt-2">
         <h1 className="mt-5 h2">{userData.username}</h1>
         <span>Check out this user's visuals and manage your friendship.</span>
       </div>
