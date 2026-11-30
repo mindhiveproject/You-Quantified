@@ -354,7 +354,7 @@ export default function DocsWindow({
           </button>
         </div>
       )}
-      <div className="scrollable-editor">
+      <div className="scrollable-editor" data-bs-theme="light">
         <EditorContent editor={editor}></EditorContent>
       </div>
       {isAddingLink && (

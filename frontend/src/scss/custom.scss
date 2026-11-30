@@ -96,7 +96,8 @@ $body-tertiary-bg-dark: #262626;
 $border-color-dark: #4a4a4a;
 $link-color-dark: $primary;
 
-:root {
+:root,
+[data-bs-theme="light"] {
   --bs-border-radius: 0rem;
 
   // The app's own colors, as roles rather than shades: `fg` is the text color
@@ -521,7 +522,12 @@ $popover-border-color: var(--yq-gray-200);
   height: calc(100vh - 60px);
 }
 
+// The docs are a white page in both themes, like a Google Docs or Illustrator
+// canvas. The element carries data-bs-theme="light", so everything inside
+// takes the light colors.
 .scrollable-editor {
+  background-color: var(--yq-bg);
+  color: var(--bs-body-color);
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;

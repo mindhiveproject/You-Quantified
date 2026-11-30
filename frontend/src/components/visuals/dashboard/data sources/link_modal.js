@@ -174,7 +174,7 @@ function CatalogRow({ block, onLink }) {
         </>
       }
     >
-      {showOutputs && <OutputChips block={block} />}
+      {showOutputs && <OutputChips source={{ block }} />}
     </DeviceRow>
   );
 }
