@@ -1,0 +1,23 @@
+"frontend/src/components/visuals/dashboard/data sources/source_card.js"
+  s_4b2bb12fd44e84::t_d4b90b9ab6281b 321
+  s_4b2bb12fd44e84::t_1cd7b05247c272 207-209
+  s_4b2bb12fd44e84::t_82492c58ba608a 318-320,322-336
+  s_4b2bb12fd44e84::t_90356ff6b40135 221-222
+  s_4b2bb12fd44e84::t_67c4e1145d004e 235,237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "56b806aadeebb78d47d296859b9b272e6f305894",
+  "prompts": {},
+  "sessions": {
+    "s_4b2bb12fd44e84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f5decee-ef57-4c43-bbeb-69b12915721c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
