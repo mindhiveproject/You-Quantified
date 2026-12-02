@@ -1,0 +1,48 @@
+"frontend/src/components/visuals/dashboard/data mappings/value_controls.js"
+  s_52489f0f726e99::t_216a63826bd2af 47-54
+frontend/src/scss/custom.scss
+  s_52489f0f726e99::t_e5e35bd2dc1adb 1776
+  s_52489f0f726e99::t_216a63826bd2af 1756-1762,1768-1773,1780-1783,1785-1787,1789-1797,1850,1852
+  s_52489f0f726e99::t_2a22eb4b7c7320 1763-1767,1774-1775,1777-1779,1784,1788
+frontend/src/components/visuals/sketch/SketchFrame.js
+  s_52489f0f726e99::t_7560a26f5300b5 11-12
+  s_52489f0f726e99::t_da42f3265a472d 19
+  s_52489f0f726e99::t_8c71f949d671b0 38
+"frontend/src/components/visuals/dashboard/data mappings/sliders.js"
+  s_52489f0f726e99::t_36fb8353859e21 37-38
+frontend/src/components/visuals/sketch/parametersFile.js
+  s_52489f0f726e99::t_d52fab9b7f59c6 276-309
+frontend/src/components/visuals/dashboard/p5window/p5window.js
+  s_52489f0f726e99::t_61f548bae03dbe 3
+  s_52489f0f726e99::t_ebe2d5cb32d427 9
+  s_52489f0f726e99::t_6b217aae83b977 70
+  s_52489f0f726e99::t_b7dac79b6ef69a 29-30,32-53
+frontend/src/components/visuals/sketch/declaration.js
+  s_52489f0f726e99::t_e201865f08d216 5
+  s_52489f0f726e99::t_b445d9105cc4a4 56-69
+  s_52489f0f726e99::t_13c132c299a5c8 55
+frontend/src/components/visuals/sketch/parameterTypes.js
+  h_19bb0876386cb1 20
+  s_52489f0f726e99::t_d3a02887f9a87f 16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0bfa125fe1745c30a13ce48b97268006f5b94e31",
+  "prompts": {},
+  "humans": {
+    "h_19bb0876386cb1": {
+      "author": "esromerog <esromerog@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_52489f0f726e99": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e5c0a48d-6d5d-41e2-8035-fc5841a4f6c8",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
