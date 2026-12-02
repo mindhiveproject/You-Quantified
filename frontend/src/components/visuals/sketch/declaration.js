@@ -2,6 +2,7 @@ import {
   addParameter,
   removeParameter,
   renameParameter,
+  separateDefaults,
   updateParameter,
 } from "./parametersFile";
 
@@ -49,6 +50,21 @@ export function syncDeclaration(source, before, after) {
     if (!was.includes(name)) next = addParameter(next, keyFor(name), declarationFor(name));
   }
   return next;
+}
+
+/**
+ * What the sketch's run depends on. `runKey` is everything in the files but the
+ * declared `defaults`, which a running sketch can be sent without starting over.
+ */
+export function readRun(files) {
+  let defaults = {};
+  const run = files.map(({ id, name, role, language, content }) => {
+    if (role !== "parameters") return [id, name, role, language, content];
+    const separated = separateDefaults(content);
+    defaults = separated.defaults;
+    return [id, name, role, language, separated.rest];
+  });
+  return { runKey: JSON.stringify(run), defaults };
 }
 
 /**

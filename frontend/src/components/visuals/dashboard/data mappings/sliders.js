@@ -34,7 +34,8 @@ export function DataManualSlider({ parameter, custom, changeDeclaration }) {
 
   function setValue(next) {
     dispatch({ type: "params/update", payload: { name: parameter, value: next } });
-    if (!custom) return;
+    // A trigger's presses are never a default: it always starts from 0.
+    if (!custom || declaration.type === "trigger") return;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => saveDeclaration({ default: next }), SAVE_DELAY);
   }

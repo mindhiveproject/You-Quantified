@@ -8,13 +8,15 @@ import buildSketchDocument, { PROTOCOL } from "./buildSketchDocument";
  * and is handed a private MessagePort that carries everything after that.
  *
  * @param {Array<{id, name, role, language, content}>} files
+ * @param {string} runKey - Changes when the files need a new run. Other edits
+ *   leave the sketch running.
  * @param {Array<{url: string}>} extensions - Libraries the visual loads.
  * @param {Record<string, any>} params - Current value per parameter name.
  * @param {(log: {message, type, stack?, lineno?, colno?}) => void} onLog
  * @param {(payload: object) => void} onEvent - The sketch called `sendEvent`.
  * @param {(parameters: object) => void} onDeclare - The sketch declared its parameters.
  */
-export function SketchFrame({ files, extensions, params, onLog, onEvent, onDeclare }) {
+export function SketchFrame({ files, runKey, extensions, params, onLog, onEvent, onDeclare }) {
   const frameRef = useRef(null);
   const portRef = useRef(null);
   const paramsRef = useRef(params);
@@ -33,7 +35,7 @@ export function SketchFrame({ files, extensions, params, onLog, onEvent, onDecla
       nonce: value,
       entryLine: entry ? built.lineOffsets[entry.id] : null,
     };
-  }, [files, extensions]);
+  }, [runKey, extensions]);
 
   useEffect(() => {
     let port = null;

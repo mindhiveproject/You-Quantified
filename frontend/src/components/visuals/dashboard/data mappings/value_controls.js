@@ -44,16 +44,14 @@ export function ValueBox({ declaration, value, onChange }) {
     return (
       <label className="value-box boolean">
         <small>Value</small>
-        <div className="d-flex align-items-center gap-1">
-          <input
-            type="checkbox"
-            className="visually-hidden"
-            checked={value}
-            onChange={(e) => onChange(e.target.checked)}
-          />
-          <span className="check-square" />
-          {value ? "True" : "False"}
-        </div>
+        <input
+          type="checkbox"
+          role="switch"
+          className="visually-hidden"
+          checked={value}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="toggle-switch" />
       </label>
     );
   }

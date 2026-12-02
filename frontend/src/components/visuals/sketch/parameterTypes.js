@@ -13,11 +13,11 @@
 
 const VECTOR_SIZES = { vector2: 2, vector3: 3 };
 
-// What an author picks from, in the order they are offered.
+// What an author picks from, in the order they are offered. `trigger` is not
+// offered in YQ for now; one declared elsewhere still works.
 export const KIND_LABELS = {
   number: "Number",
-  boolean: "Boolean",
-  trigger: "Button",
+  boolean: "Slider",
   text: "Text",
   color: "Color",
   vector2: "2D Vector",

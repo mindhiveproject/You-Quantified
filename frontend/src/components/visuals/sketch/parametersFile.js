@@ -273,6 +273,40 @@ export function updateParameter(source, key, patch) {
   return source.slice(0, from) + edited + source.slice(from + literal.length);
 }
 
+/**
+ * Takes the declared defaults out of the source, so a new default can be told
+ * apart from any other edit. Only a default written as JSON, the way
+ * `updateParameter` writes it, can be read without running the file; any other
+ * stays where it is. YQ only: MindHive's copy doesn't have it.
+ *
+ * @param {string} source
+ * @returns {{ rest: string, defaults: Record<string, any> }}
+ */
+export function separateDefaults(source) {
+  const body = findDeclarationBody(source);
+  const defaults = {};
+  if (!body) return { rest: source, defaults };
+
+  let rest = source;
+  const inner = source.slice(body.open + 1, body.close);
+  for (const range of splitTopLevelEntries(inner)) {
+    const entry = inner.slice(range.start, range.end);
+    const key = topLevelKey(entry);
+    const fields = entry.slice(entryValueStart(entry)).trim().slice(1, -1);
+    const field = splitTopLevelEntries(fields)
+      .map(({ start, end }) => fields.slice(start, end))
+      .find((text) => topLevelKey(text) === "default");
+    if (!field) continue;
+    try {
+      defaults[key] = JSON.parse(field.slice(entryValueStart(field)));
+    } catch (e) {
+      continue;
+    }
+    rest = updateParameter(rest, key, { default: undefined }) ?? rest;
+  }
+  return { rest, defaults };
+}
+
 /** Where the value begins in one `key: value` entry, past any comment above it. */
 function entryValueStart(entry) {
   const match = new RegExp(

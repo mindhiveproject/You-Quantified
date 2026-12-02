@@ -1,11 +1,12 @@
 import { PopupComponent } from "./popup_component";
 import { useSelector, useDispatch } from "react-redux";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { selectParamValues } from "../../utility/selectors";
 import { useSearchParams, useParams } from "react-router-dom";
 import { EventMarkerStream } from "../../../devices/stream functions/event_markers";
 import { SketchFrame } from "../../sketch/SketchFrame";
 import { normalizeDeclarations } from "../../sketch/parameterTypes";
+import { readRun } from "../../sketch/declaration";
 
 export function VisualsWindow({
   files,
@@ -25,8 +26,31 @@ export function VisualsWindow({
   const [searchParams] = useSearchParams();
   const isRunning = !isStopped && searchParams.get("execute") !== "false";
 
+  const { runKey, defaults } = useMemo(() => readRun(files), [files]);
+
   // A rebuilt sketch is a fresh run, so the last run's errors go with it.
-  useEffect(() => setErrors([]), [files]);
+  useEffect(() => setErrors([]), [runKey]);
+
+  // A default that changes in the code, from a knob here or a collaborator's,
+  // is declared again for the running sketch.
+  const declared = useSelector((state) => state.declared);
+  const lastDefaults = useRef(defaults);
+  useEffect(() => {
+    const before = lastDefaults.current;
+    lastDefaults.current = defaults;
+    const changed = Object.keys(defaults).filter(
+      (name) =>
+        declared[name] &&
+        name in before &&
+        JSON.stringify(before[name]) !== JSON.stringify(defaults[name])
+    );
+    if (changed.length === 0) return;
+    const entries = changed.map((name) => [name, { ...declared[name], default: defaults[name] }]);
+    dispatch({
+      type: "params/declare",
+      payload: normalizeDeclarations(Object.fromEntries(entries)),
+    });
+  }, [defaults]);
 
   // Stopping tears the sketch down, and the markers it was sending with it.
   useEffect(() => {
@@ -43,6 +67,7 @@ export function VisualsWindow({
   const visual = isRunning && (
     <SketchFrame
       files={files}
+      runKey={runKey}
       extensions={extensions}
       params={params}
       onLog={onLog}

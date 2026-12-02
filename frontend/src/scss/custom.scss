@@ -1753,6 +1753,48 @@ input:focus-visible + .check-square {
   outline: 2px solid $primary;
 }
 
+// A checkbox drawn as a switch, its knob sliding right onto green when it is on.
+// The input before it is hidden the same way.
+.toggle-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  border: 1px solid var(--yq-gray-500);
+  background-color: var(--yq-gray-200);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background-color: var(--yq-fg);
+    transition:
+      transform 0.2s,
+      background-color 0.2s;
+  }
+}
+
+input:checked + .toggle-switch {
+  border-color: $secondary;
+  background-color: $secondary;
+
+  &::after {
+    background-color: $black;
+    transform: translateX(18px);
+  }
+}
+
+input:focus-visible + .toggle-switch {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
+}
+
 // A setting in a popup, on a light background: its checkbox leads the name and
 // what it does.
 .popup-setting {
@@ -1805,9 +1847,9 @@ input:focus-visible + .check-square {
     width: 176px;
   }
 
-  // A boolean: a square that fills green when it is on, and what it says.
+  // A boolean: a switch.
   &.boolean {
-    padding: 0 8px;
+    gap: 2px;
     cursor: pointer;
   }
 
