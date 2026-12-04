@@ -13,8 +13,8 @@ export const PROTOCOL = "yq-visual/1";
 
 /**
  * Runs before any user code. Sets up `yq` (the live `params`, `sources`,
- * `declareParameters` and `sendEvent`), the `data` alias YQ sketches read, the
- * log and error relay, and the channel back to the app.
+ * `declareParameters`, `sendEvent` and `write`), the `data` alias YQ sketches
+ * read, the log and error relay, and the channel back to the app.
  *
  * The frame is sandboxed without `allow-same-origin`, so its origin is opaque
  * and it can't reach the page around it. It says `hello` with its nonce once,
@@ -69,6 +69,10 @@ function preamble(nonce) {
     params: window.params,
     declareParameters: window.declareParameters,
     sendEvent: window.sendEvent,
+    // Sends a number, or an array of them, to an actuator on a connected board.
+    write: function (actuator, values) {
+      post({ type: "write", actuator: String(actuator), values: values });
+    },
   };
   Object.defineProperty(window.yq, "sources", {
     enumerable: true,

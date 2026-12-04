@@ -356,6 +356,21 @@ class DeviceRuntime {
     }
   }
 
+  /* ----------------------------- actuators ---------------------------- */
+
+  // A visual's `yq.write`: goes to every connected board that announced an
+  // actuator of that name (a "sink" to yq-data).
+  write(actuator, values) {
+    for (const instance of this.instances.values()) {
+      if (instance.kind !== "source") continue;
+      for (const { receiver } of instance.inputs.values()) {
+        if (receiver.sinks?.some(({ name }) => name === actuator)) {
+          receiver.write(actuator, values);
+        }
+      }
+    }
+  }
+
   /* ------------------------------ overlay ----------------------------- */
 
   // Draws a connected camera input's face geometry on `canvas`, which should

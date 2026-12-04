@@ -26,7 +26,9 @@ export function useLinkedSources(visID, isEditable) {
   const [unlinkSource] = useMutation(UNLINK_DATA_SOURCE, REFETCH);
   const [sessionSources, setSessionSources] = useState(null);
 
-  const sources = sessionSources ?? data?.visualDataSources ?? [];
+  // Deleting a block from the catalog leaves its links behind, with no block.
+  const saved = data?.visualDataSources.filter(({ block }) => block);
+  const sources = sessionSources ?? saved ?? [];
 
   function link(block) {
     if (!isEditable) {

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { selectParamValues } from "../../utility/selectors";
 import { useSearchParams, useParams } from "react-router-dom";
 import { EventMarkerStream } from "../../../devices/stream functions/event_markers";
+import { deviceRuntime } from "../../../../devices/runtime";
 import { SketchFrame } from "../../sketch/SketchFrame";
 import { normalizeDeclarations } from "../../sketch/parameterTypes";
 import { readRun } from "../../sketch/declaration";
@@ -75,6 +76,7 @@ export function VisualsWindow({
       onDeclare={(parameters) =>
         dispatch({ type: "params/declare", payload: normalizeDeclarations(parameters) })
       }
+      onWrite={(actuator, values) => deviceRuntime.write(actuator, values)}
     />
   );
 

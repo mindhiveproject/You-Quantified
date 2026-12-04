@@ -15,15 +15,26 @@ import buildSketchDocument, { PROTOCOL } from "./buildSketchDocument";
  * @param {(log: {message, type, stack?, lineno?, colno?}) => void} onLog
  * @param {(payload: object) => void} onEvent - The sketch called `sendEvent`.
  * @param {(parameters: object) => void} onDeclare - The sketch declared its parameters.
+ * @param {(actuator: string, values: number | number[]) => void} onWrite - The
+ *   sketch called `yq.write`.
  */
-export function SketchFrame({ files, runKey, extensions, params, onLog, onEvent, onDeclare }) {
+export function SketchFrame({
+  files,
+  runKey,
+  extensions,
+  params,
+  onLog,
+  onEvent,
+  onDeclare,
+  onWrite,
+}) {
   const frameRef = useRef(null);
   const portRef = useRef(null);
   const paramsRef = useRef(params);
   paramsRef.current = params;
   // Read through a ref so inline handlers don't rebuild the connection.
-  const handlers = useRef({ onLog, onEvent, onDeclare });
-  handlers.current = { onLog, onEvent, onDeclare };
+  const handlers = useRef({ onLog, onEvent, onDeclare, onWrite });
+  handlers.current = { onLog, onEvent, onDeclare, onWrite };
 
   // A fresh nonce per document, so a stale frame's messages are ignored.
   const { html, nonce, entryLine } = useMemo(() => {
@@ -42,8 +53,10 @@ export function SketchFrame({ files, runKey, extensions, params, onLog, onEvent,
 
     function onFrameMessage({ data }) {
       if (data?.protocol !== PROTOCOL) return;
-      const { onLog, onEvent, onDeclare } = handlers.current;
-      if (data.type === "event") {
+      const { onLog, onEvent, onDeclare, onWrite } = handlers.current;
+      if (data.type === "write") {
+        onWrite(data.actuator, data.values);
+      } else if (data.type === "event") {
         onEvent(data.payload ?? { [data.label]: data.value });
       } else if (data.type === "declare") {
         onDeclare(data.parameters);
@@ -96,7 +109,8 @@ export function SketchFrame({ files, runKey, extensions, params, onLog, onEvent,
       ref={frameRef}
       title="embedded-visualization"
       srcDoc={html}
-      allow="autoplay; encrypted-media"
+      // `serial` lets a sketch drive a port itself, through Web Serial.
+      allow="autoplay; encrypted-media; serial"
       sandbox="allow-scripts allow-downloads allow-popups allow-forms"
       referrerPolicy="no-referrer"
       className="h-100 w-100"
