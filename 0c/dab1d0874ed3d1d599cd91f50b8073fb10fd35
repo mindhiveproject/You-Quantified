@@ -1,0 +1,40 @@
+frontend/src/components/visuals/sketch/SketchFrame.js
+  s_95271b79efa116::t_e08aff317a1e46 18-19,21-30
+  s_95271b79efa116::t_26dc2a82ecc54b 36-37
+  s_95271b79efa116::t_2a349d3472e6a3 112-113
+  s_95271b79efa116::t_dc31f172acbd6e 56-59
+frontend/src/components/visuals/sketch/buildSketchDocument.js
+  s_95271b79efa116::t_aec12a4937c8d6 16-17
+  s_95271b79efa116::t_142153aab5d5fe 72-75
+"frontend/src/components/visuals/dashboard/data sources/useLinkedSources.js"
+  s_16ca6f0da42e72::t_09750b7a769beb 29-31
+frontend/src/components/visuals/dashboard/p5window/p5window.js
+  s_95271b79efa116::t_5174b1ee487bc3 7
+  s_95271b79efa116::t_55f289702c5110 79
+frontend/src/devices/runtime.js
+  s_95271b79efa116::t_2d70404322374f 359-373
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0cdab1d0874ed3d1d599cd91f50b8073fb10fd35",
+  "prompts": {},
+  "sessions": {
+    "s_16ca6f0da42e72": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24659f8a-d393-4f75-a2d4-f4827feffc1a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    },
+    "s_95271b79efa116": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb5b2a08-3b19-46dd-b7fc-7a35cc3dfa10",
+        "model": "unknown"
+      },
+      "human_author": "esromerog <esromerog@gmail.com>"
+    }
+  }
+}
